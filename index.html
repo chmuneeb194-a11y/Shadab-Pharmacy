@@ -26804,23 +26804,7 @@ document.addEventListener('click',e=>{
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureBankManager,{once:true});else ensureBankManager();
 new MutationObserver(()=>{if($('sdBankName')&&!$('sdBankName').dataset.shadabManagerReady)ensureBankManager()}).observe(document.documentElement,{childList:true,subtree:true});
 
-/* Reliable pull-down refresh only when page is at the top and no modal/input gesture is active. */
-let touchY=0,touchX=0,armed=false;
-document.addEventListener('touchstart',e=>{
-  if(e.touches?.length!==1)return;
-  const t=e.touches[0];touchY=t.clientY;touchX=t.clientX;
-  armed=(window.scrollY<=2&&document.documentElement.scrollTop<=2&&!e.target.closest('input,textarea,select,button,[role="dialog"],.modal.show,#spNpOverlay.spnp-open'));
-},{passive:true});
-document.addEventListener('touchend',e=>{
-  if(!armed||!e.changedTouches?.length)return;
-  const t=e.changedTouches[0],dy=t.clientY-touchY,dx=t.clientX-touchX;armed=false;
-  if(dy>105&&Math.abs(dx)<70&&window.scrollY<=4){
-    safeToast('Refreshing Shadab Pharmacy…');
-    setTimeout(()=>{try{window.location.reload()}catch(_){location.href=location.href}},180);
-  }
-},{passive:true});
-document.addEventListener('touchcancel',()=>{armed=false},{passive:true});
-
+/* Legacy reload-only pull-to-refresh handler removed. The single capture-phase refreshAndHydrate handler below is authoritative. */
 /* New Product entry should mount immediately when an authenticated REST session becomes available. */
 function remountProductEntry(){
   try{
@@ -27084,7 +27068,7 @@ html[data-shadab-theme="light"] #spAddedDashboardShortcuts .sp-added-dashboard-c
 
   /* Intercept the old reload-only pull gesture and route it through the same safe refresh. */
   let start=null,scrollNode=null,armed=false,lastPull=0;
-  const isExcluded=t=>!!t?.closest?.('input,textarea,select,button,a,[role="button"],[role="dialog"],.modal.show,#spNpOverlay.spnp-open,.spnp-viewer-body');
+  const isExcluded=t=>!!t?.closest?.('input,textarea,select,button,a,[role="button"],[role="dialog"],.modal.show,#spNpOverlay.spnp-open,#shadabRemindersModal.show,#spCompanyContactsModal.sp-cc-open,#spCustomerContactsModal.show,#spMasterRouteContent.sp-open,#salesmanExpensesModal.show,#summaryScannerModal.show,.spnp-viewer-body');
   const findScroller=t=>{
     for(let n=t?.parentElement;n&&n!==document.body;n=n.parentElement){
       const cs=getComputedStyle(n);
@@ -27271,5 +27255,424 @@ html[data-shadab-theme="light"] body [role="dialog"][aria-modal="true"] .modal-b
 })();
 </script>
 <!-- END GLOBAL LIGHT THEME NORMALIZATION -->
+<style id="shadab-module-light-theme-forensic-v4">
+
+/* SHADAB PHARMACY — MODULE-BY-MODULE LIGHT THEME FORENSIC REPAIR V4
+   Explicit module selectors are intentionally used because several modules
+   own dark-glass styles with ID specificity and !important declarations.
+   Dark mode is not targeted by this stylesheet. */
+html[data-shadab-theme="light"] {
+  color-scheme: light !important;
+  --bg:#f3f7fb !important; --card:#ffffff !important; --card-solid:#ffffff !important;
+  --text:#173447 !important; --muted:#536b7c !important; --line:#d5e1e9 !important;
+  --sp-surface:#ffffff !important; --sp-surface-soft:#f1f6fa !important;
+  --sp-ink:#173447 !important; --sp-muted:#536b7c !important; --sp-border:#d5e1e9 !important;
+}
+html[data-shadab-theme="light"] body {
+  color:#173447 !important; background:#f3f7fb !important;
+  --bg:#f3f7fb !important; --card:#ffffff !important; --card-solid:#ffffff !important;
+  --text:#173447 !important; --muted:#536b7c !important; --line:#d5e1e9 !important;
+}
+html[data-shadab-theme="light"] body :is(input,select,textarea) {
+  color:#173447 !important; -webkit-text-fill-color:#173447 !important;
+  background-color:#ffffff !important; border-color:#bfd0dc !important;
+  caret-color:#173447 !important; box-shadow:none;
+}
+html[data-shadab-theme="light"] body :is(input,select,textarea)::placeholder {
+  color:#718596 !important; -webkit-text-fill-color:#718596 !important; opacity:1 !important;
+}
+html[data-shadab-theme="light"] body :is(input,select,textarea):focus {
+  border-color:#2699d0 !important; box-shadow:0 0 0 3px rgba(38,153,208,.14) !important;
+}
+
+/* A. REMINDERS CENTER — modal, form, stats, saved rows, and picker */
+html[data-shadab-theme="light"] body #shadabRemindersModal {
+  background:rgba(225,237,245,.94) !important; color:#173447 !important;
+  backdrop-filter:blur(10px) !important; -webkit-backdrop-filter:blur(10px) !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .modal-box {
+  background:linear-gradient(150deg,#ffffff,#f2f7fb) !important;
+  color:#173447 !important; border:1px solid #c8d9e4 !important;
+  box-shadow:0 18px 55px rgba(26,66,91,.18) !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .modal-head {
+  background:linear-gradient(180deg,#f8fcff,#eaf3f8) !important;
+  color:#173447 !important; border-bottom:1px solid #d3e1e9 !important;
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-shell,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-shell * {
+  text-shadow:none !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-card {
+  background:linear-gradient(145deg,#ffffff,#f4f8fb) !important;
+  color:#173447 !important; border:1px solid #d3e0e8 !important;
+  box-shadow:0 5px 16px rgba(25,62,83,.06) !important;
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-kpi {
+  background:#edf4f8 !important; color:#173447 !important; border:1px solid #d2e0e8 !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-row {
+  background:#ffffff !important; color:#173447 !important; border-color:#d5e1e9 !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-ai-review,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-empty,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-company-toggle {
+  background:#edf5f9 !important; color:#173447 !important; border-color:#cbdce6 !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-field label,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-field,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-card :is(h1,h2,h3,h4,h5,p,label,span,b,strong,small,li,em),
+html[data-shadab-theme="light"] body #shadabRemindersModal .modal-head :is(h1,h2,h3,h4,h5,p,label,span,b,strong,small) {
+  color:#173447 !important; -webkit-text-fill-color:#173447 !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-muted,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-card small,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-status,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-store-meta {
+  color:#5d7485 !important; -webkit-text-fill-color:#5d7485 !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-field input,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-field select,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-field textarea {
+  background:#ffffff !important; color:#173447 !important; -webkit-text-fill-color:#173447 !important;
+  border:1px solid #bdcfdb !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-store-suggestions {
+  background:#ffffff !important; border:1px solid #bdd2df !important; box-shadow:0 12px 30px rgba(25,61,84,.16) !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-store-option,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-store-option strong {
+  color:#173447 !important; -webkit-text-fill-color:#173447 !important;
+}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-store-option small {color:#627b8d !important;-webkit-text-fill-color:#627b8d !important}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-store-option:hover,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-tab {background:#eaf3f8 !important;color:#173447 !important;border-color:#c9dbe6 !important}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-tab.active {background:#087fc0 !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-color:#087fc0 !important}
+/* Preserve semantic action-button colors (blue/green/red). */
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-btn.primary,
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-actions .rm-btn.primary {background:linear-gradient(120deg,#087db7,#164fd0)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-btn.green {background:linear-gradient(120deg,#087b64,#075b57)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html[data-shadab-theme="light"] body #shadabRemindersModal .rm-btn.danger {background:linear-gradient(120deg,#9a3448,#702335)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+/* B. AUDIT CENTER — verification cards, activity content and diagnostics */
+html[data-shadab-theme="light"] body #sp26AuditVerificationCards,
+html[data-shadab-theme="light"] body #sp35WorkBody,
+html[data-shadab-theme="light"] body #sp35WorkBodyNew,
+html[data-shadab-theme="light"] body #spMasterDiagBody {
+  background:#f5f9fc !important; color:#173447 !important; border-color:#d2e0e9 !important;
+}
+html[data-shadab-theme="light"] body #sp26AuditVerificationCards .sp26-audit-card,
+html[data-shadab-theme="light"] body #sp35WorkBody .sp-cc-card,
+html[data-shadab-theme="light"] body #sp35WorkBodyNew .sp-cc-card,
+html[data-shadab-theme="light"] body #sp35WorkBody :is(.sp35-notice-final,.sp35-notice,.sp35-panel,.sp35-card),
+html[data-shadab-theme="light"] body #sp35WorkBodyNew :is(.sp35-notice-final,.sp35-notice,.sp35-panel,.sp35-card) {
+  background:linear-gradient(145deg,#ffffff,#f0f6fa) !important;
+  color:#173447 !important; border-color:#cbdbe5 !important;
+  box-shadow:0 5px 16px rgba(21,59,82,.06) !important;
+}
+html[data-shadab-theme="light"] body #sp26AuditVerificationCards :is(.sp26-audit-extra-head,.sp26-audit-card),
+html[data-shadab-theme="light"] body #sp26AuditVerificationCards :is(h1,h2,h3,h4,h5,p,span,b,strong,small,li,label),
+html[data-shadab-theme="light"] body #sp35WorkBody :is(h1,h2,h3,h4,h5,p,span,b,strong,small,li,label),
+html[data-shadab-theme="light"] body #sp35WorkBodyNew :is(h1,h2,h3,h4,h5,p,span,b,strong,small,li,label) {
+  color:#173447 !important; -webkit-text-fill-color:#173447 !important; text-shadow:none !important;
+}
+html[data-shadab-theme="light"] body #sp26AuditVerificationCards .sp26-audit-card small,
+html[data-shadab-theme="light"] body #sp35WorkBody .sp35-muted,
+html[data-shadab-theme="light"] body #sp35WorkBodyNew .sp35-muted {color:#61798a!important;-webkit-text-fill-color:#61798a!important}
+html[data-shadab-theme="light"] body #sp35WorkBody :is(input,select,textarea),
+html[data-shadab-theme="light"] body #sp35WorkBodyNew :is(input,select,textarea) {
+  background:#fff!important;color:#173447!important;-webkit-text-fill-color:#173447!important;border-color:#c2d3de!important;
+}
+html[data-shadab-theme="light"] body #sp35WorkBody button:not(.primary):not(.danger),
+html[data-shadab-theme="light"] body #sp35WorkBodyNew button:not(.primary):not(.danger) {color:#173447!important;-webkit-text-fill-color:#173447!important}
+
+/* C. COMPANY CONTACTS — shell, toolbar, list rows and company names */
+html[data-shadab-theme="light"] body #spCompanyContactsModal {
+  background:rgba(225,238,246,.94) !important; color:#173447 !important;
+  backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;
+}
+html[data-shadab-theme="light"] body #spCompanyContactsShell {
+  background:linear-gradient(155deg,#f8fcff,#eaf3f8)!important;
+  color:#173447!important;border:1px solid #c6d9e4!important;
+  box-shadow:0 18px 55px rgba(24,64,88,.16)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-shadab-theme="light"] body #spCompanyContactsHead,
+html[data-shadab-theme="light"] body #spCompanyContactsToolbar,
+html[data-shadab-theme="light"] body #spCompanyContactsBody {
+  background:linear-gradient(145deg,#f5faff,#e8f2f8)!important;color:#173447!important;border-color:#d2e0e8!important;
+}
+html[data-shadab-theme="light"] body #spCompanyContactsShell .sp-company-card,
+html[data-shadab-theme="light"] body #spCompanyContactsShell .sp-company-top,
+html[data-shadab-theme="light"] body #spCompanyContactsShell .sp-cc-detail-shell,
+html[data-shadab-theme="light"] body #spCompanyContactsShell .sp-cc-editor {
+  background:linear-gradient(145deg,#ffffff,#f2f7fb)!important;color:#173447!important;
+  border-color:#cbdbe5!important;box-shadow:0 5px 16px rgba(24,61,82,.06)!important;
+}
+html[data-shadab-theme="light"] body #spCompanyContactsShell :is(h1,h2,h3,h4,h5,p,span,b,strong,small,label,li),
+html[data-shadab-theme="light"] body #spCompanyContactsHead :is(h1,h2,h3,h4,h5,p,span,b,strong,small),
+html[data-shadab-theme="light"] body #spCompanyContactsShell .sp-company-name,
+html[data-shadab-theme="light"] body #spCompanyContactsShell .sp-company-name b {
+  color:#173447!important;-webkit-text-fill-color:#173447!important;text-shadow:none!important;
+}
+html[data-shadab-theme="light"] body #spCompanyContactsShell :is(.sp-cc-head-kicker,.sp-company-meta,.sp-company-sub,.sp-cc-muted,.sp-company-count) {
+  color:#60798a!important;-webkit-text-fill-color:#60798a!important;
+}
+html[data-shadab-theme="light"] body #spCompanyContactsShell :is(input,select,textarea) {background:#fff!important;color:#173447!important;-webkit-text-fill-color:#173447!important;border-color:#bfd2de!important}
+html[data-shadab-theme="light"] body #spCompanyContactsShell .sp-cc-head-btn:not(.danger),
+html[data-shadab-theme="light"] body #spCompanyContactsShell .sp-company-open,
+html[data-shadab-theme="light"] body #spCompanyContactsShell .sp-company-action:not(.danger) {
+  background:linear-gradient(145deg,#e8f4fa,#d7eaf4)!important;color:#07527d!important;-webkit-text-fill-color:#07527d!important;border-color:#a9cada!important;
+}
+
+/* D. CUSTOMER CONTACTS — list items and details */
+html[data-shadab-theme="light"] body #spCustomerContactsModal {background:rgba(225,238,246,.94)!important;color:#173447!important}
+html[data-shadab-theme="light"] body #spCustomerContactsShell {
+  background:linear-gradient(155deg,#f9fcff,#eaf3f8)!important;color:#173447!important;
+  border-color:#c6d9e4!important;box-shadow:0 18px 55px rgba(24,64,88,.16)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-shadab-theme="light"] body #spCustomerContactsHead,
+html[data-shadab-theme="light"] body #spCustomerContactsToolbar,
+html[data-shadab-theme="light"] body #spCustomerContactsBody {
+  background:linear-gradient(145deg,#f5faff,#e9f3f8)!important;color:#173447!important;border-color:#d1e0e8!important;
+}
+html[data-shadab-theme="light"] body #spCustomerContactsShell :is(.sp-customer-card,.sp-customer-reminder-card,.sp-customer-activity-row,.sp-customer-editor),
+html[data-shadab-theme="light"] body #spCustomerContactsShell .sp-customer-list-row {
+  background:#ffffff!important;color:#173447!important;border-color:#cbdbe5!important;box-shadow:0 4px 14px rgba(24,61,82,.05)!important;
+}
+html[data-shadab-theme="light"] body #spCustomerContactsShell :is(h1,h2,h3,h4,h5,p,span,b,strong,small,label,li),
+html[data-shadab-theme="light"] body #spCustomerContactsHead :is(h1,h2,h3,h4,h5,p,span,b,strong,small) {
+  color:#173447!important;-webkit-text-fill-color:#173447!important;text-shadow:none!important;
+}
+html[data-shadab-theme="light"] body #spCustomerContactsShell :is(.sp-customer-status,.sp-customer-master-note,.sp-customer-activity-meta,.sp-customer-empty) {color:#5f7789!important;-webkit-text-fill-color:#5f7789!important}
+html[data-shadab-theme="light"] body #spCustomerContactsShell :is(input,select,textarea) {background:#fff!important;color:#173447!important;-webkit-text-fill-color:#173447!important;border-color:#bfd2de!important}
+html[data-shadab-theme="light"] body #spCustomerContactsShell .sp-customer-head-btn:not(.danger),
+html[data-shadab-theme="light"] body #spCustomerContactsShell .sp-customer-open,
+html[data-shadab-theme="light"] body #spCustomerContactsShell .sp-customer-wide:not(.green) {
+  background:linear-gradient(145deg,#e9f4fa,#d8eaf4)!important;color:#07527d!important;-webkit-text-fill-color:#07527d!important;border-color:#a9cada!important;
+}
+
+/* E. NEW PRODUCT CATALOGUE — every embedded dark glass panel gets a light surface */
+html[data-shadab-theme="light"] body #spNpOverlay {background:rgba(226,239,247,.94)!important;color:#173447!important}
+html[data-shadab-theme="light"] body #spNpPanel {
+  background:linear-gradient(155deg,#f8fcff,#eaf3f8)!important;color:#173447!important;
+  border:1px solid #c6d9e4!important;box-shadow:0 20px 60px rgba(25,65,89,.18)!important;
+}
+html[data-shadab-theme="light"] body #spNpHead {background:linear-gradient(120deg,#e5f3fb,#d7edf6)!important;border-bottom:1px solid #c6dce8!important;color:#173447!important}
+html[data-shadab-theme="light"] body #spNpHead :is(h1,h2,h3,p,span,small,b,strong) {color:#173447!important;-webkit-text-fill-color:#173447!important;text-shadow:none!important}
+html[data-shadab-theme="light"] body #spNpHead p,
+html[data-shadab-theme="light"] body #spNpStatus {color:#536e80!important;-webkit-text-fill-color:#536e80!important}
+html[data-shadab-theme="light"] body #spNpBody {background:#f4f9fc!important;color:#173447!important}
+html[data-shadab-theme="light"] body #spNpBody .spnp-glass-card,
+html[data-shadab-theme="light"] body #spNpBody .spnp-catalogue-card,
+html[data-shadab-theme="light"] body #spNpBody .spnp-remaining-panel,
+html[data-shadab-theme="light"] body #spNpBody .spnp-remaining-row,
+html[data-shadab-theme="light"] body #spNpBody .spnp-db-summary-button,
+html[data-shadab-theme="light"] body #spNpBody .spnp-list-head,
+html[data-shadab-theme="light"] body #spNpBody .spnp-item,
+html[data-shadab-theme="light"] body #spNpBody .spnp-sales-item,
+html[data-shadab-theme="light"] body #spNpBody .spnp-company,
+html[data-shadab-theme="light"] body #spNpBody .spnp-quality-metric {
+  background:linear-gradient(145deg,#ffffff,#f0f6fa)!important;color:#173447!important;
+  border-color:#cbdbe5!important;box-shadow:0 4px 14px rgba(25,64,88,.05)!important;
+}
+html[data-shadab-theme="light"] body #spNpBody :is(.spnp-section-title,.spnp-field label,.spnp-name,.spnp-rate,.spnp-mini,.spnp-empty,.spnp-footnote,.spnp-hint,.spnp-db-upload-copy,.spnp-db-upload-copy strong,.spnp-db-upload-copy small,.spnp-remaining-button-copy,.spnp-remaining-info,.spnp-remaining-empty,.spnp-remaining-row,.spnp-suggestion-note,.spnp-status,.spnp-subtitle,.spnp-company-chip,.spnp-quality-metric) {
+  color:#173447!important;-webkit-text-fill-color:#173447!important;text-shadow:none!important;
+}
+html[data-shadab-theme="light"] body #spNpBody :is(.spnp-hint,.spnp-footnote,.spnp-mini,.spnp-suggestion-note,.spnp-subtitle,.spnp-db-status) {color:#627b8c!important;-webkit-text-fill-color:#627b8c!important}
+html[data-shadab-theme="light"] body #spNpBody .spnp-db-upload {
+  background:linear-gradient(145deg,#eaf4fa,#dcecf5)!important;color:#173447!important;border:1px dashed #90b8ce!important;
+}
+html[data-shadab-theme="light"] body #spNpBody .spnp-db-upload :is(span,b,strong,small) {color:#173447!important;-webkit-text-fill-color:#173447!important}
+html[data-shadab-theme="light"] body #spNpBody .spnp-count,
+html[data-shadab-theme="light"] body #spNpBody .spnp-remaining-count {background:linear-gradient(145deg,#0ca7dd,#175bd5)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html[data-shadab-theme="light"] body #spNpBody :is(input,select,textarea,.spnp-search,.spnp-select) {background:#fff!important;color:#173447!important;-webkit-text-fill-color:#173447!important;border-color:#bfd2de!important}
+html[data-shadab-theme="light"] body #spNpBody :is(.spnp-upload,.spnp-upload-image) {background:#eaf3fa!important;color:#173447!important;border-color:#a9c6d8!important}
+/* Keep catalogue action colors recognizable. */
+html[data-shadab-theme="light"] body #spNpBody .spnp-btn.primary {background:linear-gradient(135deg,#247bff,#1456d9)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html[data-shadab-theme="light"] body #spNpBody .spnp-btn.good {background:linear-gradient(135deg,#08a98a,#087a83)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html[data-shadab-theme="light"] body #spNpBody .spnp-btn.danger {background:linear-gradient(135deg,#b33b54,#7c2338)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+/* F. MASTER SMART ROUTE PLANNER and Admin Control cards */
+html[data-shadab-theme="light"] body #spMasterRouteContent {background:rgba(226,239,247,.94)!important}
+html[data-shadab-theme="light"] body #spMasterRouteContent .sp-master-route-shell {
+  background:linear-gradient(155deg,#f9fcff,#eaf3f8)!important;color:#173447!important;border-color:#c7d9e4!important;
+  box-shadow:0 18px 50px rgba(24,64,88,.15)!important;
+}
+html[data-shadab-theme="light"] body #spMasterRouteContent .sp-master-route-head,
+html[data-shadab-theme="light"] body .sp-master-control-head {
+  background:linear-gradient(135deg,#e5f3fa,#d6eaf4)!important;color:#173447!important;border-color:#bcd4e1!important;
+  box-shadow:0 7px 20px rgba(24,70,94,.08)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-shadab-theme="light"] body #spMasterRouteContent .sp-master-route-title :is(h1,h2,h3,p,span),
+html[data-shadab-theme="light"] body .sp-master-control-copy :is(h1,h2,h3,p,span) {color:#173447!important;-webkit-text-fill-color:#173447!important;text-shadow:none!important}
+html[data-shadab-theme="light"] body #spMasterRouteContent .sp-master-route-title p,
+html[data-shadab-theme="light"] body .sp-master-control-copy p {color:#5c7485!important;-webkit-text-fill-color:#5c7485!important}
+html[data-shadab-theme="light"] body #spMasterRouteContent :is(.sp-master-route-step,.sp-master-route-card,.sp-master-four-cards .sp-added-dashboard-card,.admin-card,.admin-planner-grid,.admin-kpi-grid),
+html[data-shadab-theme="light"] body #spAddedDashboardShortcuts .sp-added-dashboard-card,
+html[data-shadab-theme="light"] body #spAdminExact41 .sp-cc-card,
+html[data-shadab-theme="light"] body #adminModal #adminDashboardBox .sp-added-dashboard-card {
+  background:linear-gradient(145deg,#ffffff,#edf5fa)!important;color:#173447!important;border-color:#c7d9e4!important;
+  box-shadow:0 5px 16px rgba(24,62,86,.07)!important;
+}
+html[data-shadab-theme="light"] body #spMasterRouteContent :is(h1,h2,h3,h4,h5,p,span,b,strong,small,label),
+html[data-shadab-theme="light"] body #spAddedDashboardShortcuts .sp-added-dashboard-card :is(h1,h2,h3,h4,h5,p,span,b,strong,small),
+html[data-shadab-theme="light"] body #spAdminExact41 .sp-cc-card :is(h1,h2,h3,h4,h5,p,span,b,strong,small) {
+  color:#173447!important;-webkit-text-fill-color:#173447!important;text-shadow:none!important;
+}
+html[data-shadab-theme="light"] body #spMasterRouteContent .sp-master-route-kicker {color:#0879b4!important;-webkit-text-fill-color:#0879b4!important}
+html[data-shadab-theme="light"] body #spMasterRouteContent .sp-master-route-refresh,
+html[data-shadab-theme="light"] body #spMasterRouteContent .sp-master-route-close,
+html[data-shadab-theme="light"] body .sp-master-control-refresh,
+html[data-shadab-theme="light"] body .sp-master-control-close {
+  background:linear-gradient(145deg,#e4f1f8,#d1e5ef)!important;color:#07527d!important;-webkit-text-fill-color:#07527d!important;border-color:#a8c7d8!important;
+}
+html[data-shadab-theme="light"] body #spAdminExact41 .sp-cc-card .sp-cc-card-arrow,
+html[data-shadab-theme="light"] body #spAddedDashboardShortcuts .sp-added-dashboard-go,
+html[data-shadab-theme="light"] body #spAuditMasterLauncher .sp-added-dashboard-go {
+  background:linear-gradient(145deg,#e4f2f9,#d5e9f3)!important;color:#07527d!important;-webkit-text-fill-color:#07527d!important;border-color:#a9c9d9!important;
+}
+
+/* G. SALESMAN EXPENSES and SUMMARY DETAIL */
+html[data-shadab-theme="light"] body #salesmanExpensesModal .sex-modal-box,
+html[data-shadab-theme="light"] body #summaryDetailModal .sd-modal-box {
+  background:linear-gradient(150deg,#f9fcff,#edf4f9)!important;color:#173447!important;border-color:#cbdbe5!important;
+  box-shadow:0 12px 34px rgba(24,62,86,.10)!important;
+}
+html[data-shadab-theme="light"] body #salesmanExpensesModal .sex-card,
+html[data-shadab-theme="light"] body #salesmanExpensesModal .sex-exp-salesman-card,
+html[data-shadab-theme="light"] body #salesmanExpensesModal .sex-out-row,
+html[data-shadab-theme="light"] body #salesmanExpensesModal .sex-stat,
+html[data-shadab-theme="light"] body #summaryDetailModal :is(.sd-card,.sd-section,.sd-stat,.sd-calc-card,.sd-bank-card,.sd-expense-card) {
+  background:linear-gradient(145deg,#ffffff,#f0f6fa)!important;color:#173447!important;
+  border-color:#ccdae4!important;box-shadow:0 4px 14px rgba(25,62,84,.05)!important;
+}
+html[data-shadab-theme="light"] body #salesmanExpensesModal :is(h1,h2,h3,h4,h5,p,span,b,strong,small,label,th,td),
+html[data-shadab-theme="light"] body #summaryDetailModal :is(h1,h2,h3,h4,h5,p,span,b,strong,small,label,th,td) {
+  color:#173447!important;-webkit-text-fill-color:#173447!important;text-shadow:none!important;
+}
+html[data-shadab-theme="light"] body #salesmanExpensesModal .sex-muted,
+html[data-shadab-theme="light"] body #salesmanExpensesModal .sex-field label,
+html[data-shadab-theme="light"] body #summaryDetailModal .sd-muted {color:#5d7587!important;-webkit-text-fill-color:#5d7587!important}
+html[data-shadab-theme="light"] body #salesmanExpensesModal :is(input,select,textarea),
+html[data-shadab-theme="light"] body #summaryDetailModal :is(input,select,textarea) {
+  background:#fff!important;color:#173447!important;-webkit-text-fill-color:#173447!important;border-color:#bfd1dd!important;
+}
+html[data-shadab-theme="light"] body #summaryDetailModal #sdBankManageBtn {
+  display:block!important;width:100%!important;max-width:none!important;grid-column:1/-1!important;flex:1 1 100%!important;
+  box-sizing:border-box!important;
+}
+html[data-shadab-theme="light"] body #summaryDetailModal .sd-bank-manage-row {display:block!important;width:100%!important;grid-column:1/-1!important}
+/* Preserve green/blue/danger actions in the finance modules. */
+html[data-shadab-theme="light"] body #salesmanExpensesModal .sex-btn.primary,
+html[data-shadab-theme="light"] body #summaryDetailModal .sd-btn.primary {background:linear-gradient(135deg,#087fc4,#235ce0)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html[data-shadab-theme="light"] body #salesmanExpensesModal .sex-btn.success,
+html[data-shadab-theme="light"] body #summaryDetailModal .sd-btn.success {background:linear-gradient(135deg,#079b70,#08755a)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html[data-shadab-theme="light"] body #salesmanExpensesModal .sex-btn.danger,
+html[data-shadab-theme="light"] body #summaryDetailModal .sd-btn.danger {background:linear-gradient(135deg,#b03c52,#7d273b)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+/* H. Main application / dashboard / bottom navigation text surfaces */
+html[data-shadab-theme="light"] body #adminModal #adminLoginBox,
+html[data-shadab-theme="light"] body #adminModal #adminDashboardBox,
+html[data-shadab-theme="light"] body .sp-added-dash-view,
+html[data-shadab-theme="light"] body .sp-added-action-sheet,
+html[data-shadab-theme="light"] body .sp-added-action-overlay {
+  background:linear-gradient(150deg,#f8fcff,#eaf3f8)!important;color:#173447!important;border-color:#cbdbe5!important;
+}
+html[data-shadab-theme="light"] body .sp-added-dashboard-card :is(h1,h2,h3,h4,p,span,b,strong,small),
+html[data-shadab-theme="light"] body #adminModal #adminDashboardBox :is(h1,h2,h3,h4,p,span,b,strong,small,label) {
+  color:#173447!important;-webkit-text-fill-color:#173447!important;text-shadow:none!important;
+}
+html[data-shadab-theme="light"] body #adminModal #adminDashboardBox :is(.sp-added-dashboard-go,.sp-master-route-arrow,.sp-card-arrow) {
+  background:linear-gradient(145deg,#e4f2f9,#d5e9f3)!important;color:#07527d!important;-webkit-text-fill-color:#07527d!important;border-color:#a9c9d9!important;
+}
+html[data-shadab-theme="light"] body #shadabBottomNav {background:rgba(235,247,252,.94)!important;border-color:#bcd8e6!important}
+
+/* I. Embedded Supply Control + Summary Scanner parent frames are styled by JS bridge below. */
+html[data-shadab-theme="light"] body #summaryScannerModal {background:#edf4f8!important}
+html[data-shadab-theme="light"] body #summaryScannerModal .summary-scanner-frame {background:#edf4f8!important}
+
+/* Keep all module text contrast robust for WebKit, including text-fill overrides. */
+html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContactsShell,#spCustomerContactsShell,#spNpPanel,#spMasterRouteContent,#salesmanExpensesModal,#summaryDetailModal,#sp26AuditVerificationCards,#sp35WorkBody,#sp35WorkBodyNew) :is(h1,h2,h3,h4,h5,h6,p,label,span,b,strong,small,li,td,th,em) {
+  text-shadow:none!important;
+}
+
+</style>
+
+<script id="shadab-light-theme-iframe-bridge-v4">
+(function(){
+  'use strict';
+  const THEME_ATTR='data-shadab-parent-theme';
+  const FRAME_SELECTOR='#spExactV14Frame, #summaryScannerModal iframe.summary-scanner-frame';
+  const SUPPLY_CSS = `
+    html[data-shadab-parent-theme="light"]{color-scheme:light!important;--bg:#f3f7fb!important;--panel:#fff!important;--panel2:#edf5fa!important;--text:#173447!important;--muted:#5b7385!important}
+    html[data-shadab-parent-theme="light"],html[data-shadab-parent-theme="light"] body{background:#f2f7fa!important;color:#173447!important}
+    html[data-shadab-parent-theme="light"] body{background-image:linear-gradient(180deg,#f7fbfd,#edf4f8)!important}
+    html[data-shadab-parent-theme="light"] .hero,html[data-shadab-parent-theme="light"] .card,html[data-shadab-parent-theme="light"] .salesMenu,html[data-shadab-parent-theme="light"] .salesOption,html[data-shadab-parent-theme="light"] .panel,html[data-shadab-parent-theme="light"] .stat,html[data-shadab-parent-theme="light"] .sales-row,html[data-shadab-parent-theme="light"] .fileName,html[data-shadab-parent-theme="light"] .hint{background:linear-gradient(145deg,#fff,#eef5f9)!important;color:#173447!important;border-color:#cbdbe5!important;box-shadow:0 5px 16px rgba(24,62,86,.07)!important}
+    html[data-shadab-parent-theme="light"] :is(h1,h2,h3,h4,h5,p,span,b,strong,small,label,.label,.status,.muted,.sub,.hint,.fileName,.salesOption){color:#173447!important;-webkit-text-fill-color:#173447!important;text-shadow:none!important}
+    html[data-shadab-parent-theme="light"] :is(.muted,.sub,.status small,.hero p){color:#60798b!important;-webkit-text-fill-color:#60798b!important}
+    html[data-shadab-parent-theme="light"] :is(input,select,textarea,.input){background:#fff!important;color:#173447!important;-webkit-text-fill-color:#173447!important;border-color:#bfd1dd!important;caret-color:#173447!important}
+    html[data-shadab-parent-theme="light"] :is(input,select,textarea,.input)::placeholder{color:#73899a!important;-webkit-text-fill-color:#73899a!important;opacity:1!important}
+    html[data-shadab-parent-theme="light"] .salesTrigger,html[data-shadab-parent-theme="light"] .salesSelect{background:#fff!important;color:#173447!important;border-color:#bfd1dd!important}
+    html[data-shadab-parent-theme="light"] .btn:not(.green):not(.gold):not(.danger){background:linear-gradient(135deg,#087fc4,#245bdf)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+    html[data-shadab-parent-theme="light"] .btn.green{background:linear-gradient(135deg,#078f70,#08705b)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+    html[data-shadab-parent-theme="light"] .btn.gold{background:linear-gradient(135deg,#f6c34b,#d88917)!important;color:#39290b!important;-webkit-text-fill-color:#39290b!important}
+    html[data-shadab-parent-theme="light"] .btn.dark{background:#e8f1f6!important;color:#173447!important;-webkit-text-fill-color:#173447!important}
+    html[data-shadab-parent-theme="light"] .salesOption{border-bottom-color:#d8e4eb!important}
+    html[data-shadab-parent-theme="light"] .salesMenu{box-shadow:0 15px 34px rgba(24,62,86,.16)!important}
+  `;
+  const SCANNER_CSS = `
+    html[data-shadab-parent-theme="light"]{color-scheme:light!important;--bg:#f3f7fb!important;--panel:#fff!important;--panel2:#edf5fa!important;--text:#173447!important;--muted:#60798b!important}
+    html[data-shadab-parent-theme="light"],html[data-shadab-parent-theme="light"] body{background:#f1f6fa!important;color:#173447!important}
+    html[data-shadab-parent-theme="light"] body{background-image:linear-gradient(180deg,#f7fbfd,#edf4f8)!important}
+    html[data-shadab-parent-theme="light"] :is(.hero,.panel,.sync-topbar,.tools,.hint,.stat,.sales-row,.salesCard,.salesMenu,.salesOption,.toolbar,.control-panel,.scanner-tools,.scan-tools,.tool-panel,.form-panel){background:linear-gradient(145deg,#fff,#edf5fa)!important;color:#173447!important;border-color:#cbdbe5!important;box-shadow:0 5px 16px rgba(24,62,86,.06)!important}
+    html[data-shadab-parent-theme="light"] :is(h1,h2,h3,h4,h5,p,label,span,b,strong,small,.eyebrow,.status,.muted){color:#173447!important;-webkit-text-fill-color:#173447!important;text-shadow:none!important}
+    html[data-shadab-parent-theme="light"] :is(.muted,.hint,.hero p,.sync-subtitle,.status small){color:#60798b!important;-webkit-text-fill-color:#60798b!important}
+    html[data-shadab-parent-theme="light"] :is(input,select,textarea){background:#fff!important;color:#173447!important;-webkit-text-fill-color:#173447!important;border-color:#bfd1dd!important}
+    html[data-shadab-parent-theme="light"] :is(input,select,textarea)::placeholder{color:#73899a!important;-webkit-text-fill-color:#73899a!important;opacity:1!important}
+    html[data-shadab-parent-theme="light"] .btn:not(.green):not(.gold):not(.danger){background:linear-gradient(135deg,#087fc4,#245bdf)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+    html[data-shadab-parent-theme="light"] .btn.green{background:linear-gradient(135deg,#078f70,#08705b)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+    html[data-shadab-parent-theme="light"] .btn.gold{background:linear-gradient(135deg,#f6c34b,#d88917)!important;color:#39290b!important;-webkit-text-fill-color:#39290b!important}
+    html[data-shadab-parent-theme="light"] .page-card{background:#eaf2f7!important;border-color:#c8d9e4!important}
+    /* Deliberately do not recolor scanned document canvases, page images, or source PDFs. */
+  `;
+  function mode(){return document.documentElement.getAttribute('data-shadab-theme')==='dark'?'dark':'light'}
+  function inject(frame){
+    try{
+      if(!frame || !frame.contentDocument)return;
+      const d=frame.contentDocument,root=d.documentElement;
+      if(!root)return;
+      root.setAttribute(THEME_ATTR,mode());
+      const isSupply=frame.id==='spExactV14Frame';
+      const id=isSupply?'shadab-supply-control-light-bridge-v4':'shadab-summary-scanner-light-bridge-v4';
+      let st=d.getElementById(id);
+      if(!st){st=d.createElement('style');st.id=id;(d.head||root).appendChild(st)}
+      st.textContent=isSupply?SUPPLY_CSS:SCANNER_CSS;
+    }catch(err){console.warn('[Shadab theme iframe bridge]',err)}
+  }
+  function scan(){
+    document.querySelectorAll(FRAME_SELECTOR).forEach(f=>{
+      if(f.dataset.shadabThemeBridgeV4!=='1'){
+        f.dataset.shadabThemeBridgeV4='1';
+        f.addEventListener('load',()=>inject(f));
+      }
+      inject(f);
+    });
+  }
+  function sync(){scan();document.querySelectorAll(FRAME_SELECTOR).forEach(inject)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();
+  const mo=new MutationObserver(records=>{
+    if(records.some(r=>r.type==='attributes'&&r.attributeName==='data-shadab-theme'))sync();
+    if(records.some(r=>r.type==='childList'))scan();
+  });
+  mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-shadab-theme'],childList:true,subtree:true});
+  window.__shadabApplyEmbeddedThemeV4=sync;
+  window.addEventListener('pageshow',sync);
+})();
+</script>
+
 </body>
 </html>

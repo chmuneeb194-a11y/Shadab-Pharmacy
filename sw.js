@@ -1,8 +1,8 @@
 /* Shadab Pharmacy PWA service worker — no API caching, no paid services. */
 'use strict';
-const CACHE_VERSION='shadab-shell-v1-20261210';
+const CACHE_VERSION='shadab-shell-v2-20261210-deep-light';
 const SHELL_CACHE=CACHE_VERSION;
-const SHELL_URLS=['./','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const SHELL_URLS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(SHELL_CACHE);

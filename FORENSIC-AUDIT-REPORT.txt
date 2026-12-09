@@ -1,0 +1,102 @@
+SHADAB PHARMACY — DEEP FORENSIC REPAIR REPORT
+Date: 10 December 2026
+
+SOURCE
+- Latest GitHub build uploaded by user: index(20261209-213355).html (26,861 lines).
+- The prior global Light Mode build was derived from that uploaded file and retained as the
+  starting base to preserve earlier changes.
+- Final repaired file: SHADAB_PHARMACY_DEEP_FORENSIC_LIGHT_MODE_FIX_2026-12-10.html
+- Size: 4,877,940 bytes; lines: 27,679
+- SHA-256: e4366d7e5b1e3660ccbf1c39de912327067ef94f53083cd89b2cd5c3e4d35c0e
+
+ROOT CAUSE — LIGHT MODE
+The previous global theme normalization used broad descendant selectors that darkened text,
+but many modules owned their own high-specificity ID rules with hard-coded dark backgrounds
+and !important. This created dark text on dark glass surfaces. The issue was not a single
+missing global CSS variable. It was a cascade/specificity conflict across independent modules.
+
+Separate module roots confirmed in source include #shadabRemindersModal, #spCompanyContactsShell,
+#spCustomerContactsShell, #spNpOverlay/#spNpPanel, #spMasterRouteContent,
+#salesmanExpensesModal, #summaryDetailModal, and #sp26AuditVerificationCards.
+
+Two separate srcdoc iframes were also confirmed:
+- #spExactV14Frame (Supply Control), with its own dark :root variables and component colors.
+- .summary-scanner-frame (Supply Summary Scanner), with a separate dark theme.
+Parent-page CSS cannot penetrate iframe documents. A same-origin iframe bridge is now added to
+synchronize theme state and inject module-specific UI styles after iframe load and on theme
+changes. The bridge preserves original scanned pages/documents and images in the scanner.
+
+REPAIRS INCLUDED
+1. Explicit high-specificity Light Mode surfaces/text for Reminders modal, header, stats,
+   cards, form fields, suggestions and tabs; semantic blue/green/red buttons retained.
+2. Audit Center verification cards and diagnostics surfaces recolored with readable text.
+3. Company Contacts shell, toolbar, company cards, names, metadata and editors fixed.
+4. Customer Contacts shell, toolbar, customer cards, detail rows and editor fields fixed.
+5. New Product Catalogue inner database/upload/remaining-products/list panels and labels fixed.
+6. Master Smart Route Planner and Admin dashboard/card/arrow surfaces fixed.
+7. Salesman Expenses nested cards, Salesman & City panel, stats and inputs fixed.
+8. Summary Detail surfaces and form fields fixed; Manage Banks full-width rule retained.
+9. Supply Control and Summary Scanner iframe Light Mode bridge added.
+10. Pull-to-refresh root cause corrected: the older listener directly called location.reload(),
+    while a later listener attempted safe refreshAndHydrate. The reload-only listener has been
+    removed. The single capture-phase refreshAndHydrate handler remains, with open modal/module
+    surfaces excluded. This removes the code path that forced a full reload/logo restart.
+11. Existing username fitting CSS remains in place; it preserves wrapping/max-width so the
+    hamburger has a reserved slot.
+12. PWA service-worker cache name was bumped to v2 and index.html added to shell pre-cache to
+    avoid continuing to serve the previous app shell after worker activation.
+
+AUDIT JSON — 2026-12-09 EXPORT
+- Exported at: 2026-12-09T21:55:51.936Z
+- Aggregated counters: {}
+- Cloud state: Loaded shared activity from 8 account(s)
+- Counts: reads=887, writes=67, deletes=0, errors=7, warnings=1, activity=1064.
+- Local error events inspected: 5.
+- 2026-12-09T21:54:15.495Z | Top manual sync result |  | Load failed
+- 2026-12-09T21:54:15.490Z | Firebase write fields | app_settings/masterData | Load failed
+- 2026-12-09T21:23:10.188Z | Audit cloud sync failed |  | Firebase request timed out after 10 seconds: PATCH user_data/cfq2W3iMuDQCOtKSImAPQUsD1oG2
+- 2026-12-09T21:21:47.387Z | Audit cloud sync failed |  | Load failed
+- 2026-12-09T21:21:27.871Z | Firebase read document | salesmen/cfq2W3iMuDQCOtKSImAPQUsD1oG2 | Load failed
+
+Audit interpretation:
+- The top Manual Sync failed with "Load failed" after 23ms and the export says dataPreserved=true.
+- A write to app_settings/masterData failed with the same "Load failed" message at the same time.
+- Audit PATCH to user_data timed out after 10 seconds; another audit flush returned "Load failed".
+- A later audit batch sync succeeded, so queued audit activity was subsequently uploaded.
+- A salesman profile document read also returned "Load failed".
+- The exported error set does not identify a Firebase Rules denial. It identifies transport/load errors
+  and a timeout, but does not provide a matching HTTP status or device network trace for each failure.
+- 887 aggregate reads are recorded. The local events show repeated salesmen collection and
+  per-salesman visit_days reads. This is a read-amplification candidate to monitor; the export alone
+  does not prove each repeated read is redundant or justify rewriting the data model.
+- issueAssessments marks old document-path and PDF-handler problems as resolved-history and one
+  network issue as transient-warning. Those historical assessments are not being re-labelled as
+  current confirmed defects.
+
+STATIC VALIDATION
+- Inline JavaScript blocks syntax checked: {len(js)}; errors: {len(js_err)}.
+- CSS style blocks parsed: {len(soup.find_all('style'))}; parser errors: {len(css_err)}.
+- HTML IDs: {len(ids)}; duplicate IDs: {len(dups)}.
+- Service Worker syntax: {'PASS' if swtest.returncode==0 else 'FAIL'}.
+- Manifest JSON: PASS; {len(manifest.get('icons',[]))} icons declared.
+- Existing 3,600,000ms timer token count is unchanged from base; existing refresh sync function references are preserved apart from removal of reload-only listener.
+
+NOT CLAIMED VERIFIED
+- No live browser/device runtime was available; Chromium navigation is blocked by the execution
+  environment. iPhone Safari/PWA, Android Chrome/PWA and desktop visual/gesture verification remain.
+- Live Firebase auth/read/write and offline sync remain untested in this environment.
+- Audit network errors are not declared fixed by a CSS repair; root-cause classification needs a
+  fresh request-forensics export with device/network status after deployment.
+- The pull-to-refresh handler is consolidated at code level; physical iPhone swipe behavior remains
+  an acceptance test after deployment.
+
+AGENT NOTE
+No separate coding-agent execution tool was exposed in this environment. No outside agent was
+claimed to have been attached. The work used direct source inspection, decoded embedded iframe
+HTML/CSS, audit JSON analysis, CSS parsing, Node syntax checks, and package validation.
+
+SAFETY
+- Firebase Rules and Firebase configuration unchanged.
+- Existing data keys and historical records untouched.
+- One-hour automatic sync and immediate Manual Sync cadence not intentionally altered.
+- No paid APIs or paid services added.
