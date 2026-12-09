@@ -27125,5 +27125,151 @@ html[data-shadab-theme="light"] #spAddedDashboardShortcuts .sp-added-dashboard-c
 </script>
 <!-- END SHADAB PHARMACY FORENSIC REPAIR LAYER -->
 
+<!-- SHADAB PHARMACY • GLOBAL LIGHT THEME NORMALIZATION + AUDIT HARDENING -->
+<style id="shadab-global-light-theme-normalization-v2">
+/* One consistent light palette for the dashboard and every dynamically opened module. */
+html[data-shadab-theme="light"]{
+  color-scheme:light!important;
+  --bg:#f3f7fb!important;--card:#ffffff!important;--card-solid:#ffffff!important;
+  --text:#173447!important;--muted:#526779!important;--line:#d6e2eb!important;
+  --sp-surface:#ffffff!important;--sp-surface-soft:#f2f7fb!important;
+  --sp-ink:#173447!important;--sp-muted:#526779!important;--sp-border:#d6e2eb!important;
+}
+html[data-shadab-theme="light"] body,
+html[data-shadab-theme="light"] body:not(.dark){
+  color:#173447!important;
+  background-color:#f3f7fb!important;
+}
+/* Generic module surfaces. Keep primary/WhatsApp/danger gradients intact. */
+html[data-shadab-theme="light"] body :is(
+  .modal-box,.modal-content,.panel,.section-card,.content-card,.form-card,
+  .settings-card,.report-card,.summary-card,.reminder-card,.expense-card,
+  .scanner-card,.control-card,.admin-card,.module-card,.module-panel,
+  .sp-card,.sp-panel,.sd-card,.rm-card,.rm-panel
+){
+  color:#173447!important;
+  border-color:#d2e0e9!important;
+}
+html[data-shadab-theme="light"] body :is(
+  .modal-box,.modal-content,.panel,.section-card,.content-card,.form-card,
+  .settings-card,.report-card,.summary-card,.reminder-card,.expense-card,
+  .scanner-card,.control-card,.admin-card,.module-card,.module-panel,
+  .sp-card,.sp-panel,.rm-card,.rm-panel
+){
+  background-color:#ffffff!important;
+  background-image:linear-gradient(145deg,#ffffff 0%,#f4f8fc 100%)!important;
+  box-shadow:0 8px 24px rgba(24,65,90,.075)!important;
+}
+/* Text in all admin and main-screen modules, including dynamically rendered content. */
+html[data-shadab-theme="light"] body :is(
+  .modal-box,.modal-content,.panel,.section-card,.content-card,.form-card,
+  .settings-card,.report-card,.summary-card,.reminder-card,.expense-card,
+  .scanner-card,.control-card,.admin-card,.module-card,.module-panel,
+  .sp-card,.sp-panel,#spNpPanel,#spNpHead,#summaryDetailModal,
+  #sp35WorkBody,#sp35WorkBodyNew,#spCompanyContactsShell,
+  #spCustomerContactsShell,#spRemindersCenter,#spReminderCenter,
+  #spSupplyControl,#spSupplyScanner,#spExpensesModal,#adminModal
+) :is(h1,h2,h3,h4,h5,h6,p,label,span,b,strong,small,em,li,td,th){
+  color:#173447!important;
+  text-shadow:none!important;
+}
+html[data-shadab-theme="light"] body :is(
+  .modal-box,.modal-content,.panel,.section-card,.content-card,.form-card,
+  .settings-card,.report-card,.summary-card,.reminder-card,.expense-card,
+  .scanner-card,.control-card,.admin-card,.module-card,.module-panel,
+  .sp-card,.sp-panel,#spNpPanel,#summaryDetailModal,#sp35WorkBody,
+  #sp35WorkBodyNew,#spCompanyContactsShell,#spCustomerContactsShell,
+  #spRemindersCenter,#spReminderCenter,#spSupplyControl,#spSupplyScanner,
+  #spExpensesModal,#adminModal
+) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  color:#173447!important;background:#ffffff!important;
+  -webkit-text-fill-color:#173447!important;caret-color:#173447!important;
+  border-color:#c5d6e2!important;
+}
+html[data-shadab-theme="light"] body input::placeholder,
+html[data-shadab-theme="light"] body textarea::placeholder{
+  color:#718596!important;opacity:1!important;-webkit-text-fill-color:#718596!important;
+}
+/* Dark glass surfaces and controls that were retaining navy text in Light Mode. */
+html[data-shadab-theme="light"] body :is(
+  .glass,.glass-card,.dark-card,.navy-card,.dark-panel,.dark-surface,
+  .premium-card,.premium-panel,.stat-card,.metric-card,.summary-tile
+){
+  background:linear-gradient(145deg,#ffffff,#eef5fa)!important;
+  color:#173447!important;border-color:#d2e0e9!important;
+}
+html[data-shadab-theme="light"] body :is(
+  .glass,.glass-card,.dark-card,.navy-card,.dark-panel,.dark-surface,
+  .premium-card,.premium-panel,.stat-card,.metric-card,.summary-tile
+) :is(h1,h2,h3,h4,p,label,span,b,strong,small){
+  color:#173447!important;text-shadow:none!important;
+}
+/* Admin launcher arrows were dark-on-dark in the supplied screenshot. */
+html[data-shadab-theme="light"] #spAddedDashboardShortcuts .sp-added-dashboard-go,
+html[data-shadab-theme="light"] #spAuditMasterLauncher .sp-added-dashboard-go{
+  background:linear-gradient(145deg,#eaf6fc,#d7edf8)!important;
+  color:#075b91!important;border:1px solid #8fc5df!important;
+  box-shadow:0 3px 10px rgba(18,96,130,.12)!important;
+}
+html[data-shadab-theme="light"] #spAddedDashboardShortcuts .sp-added-dashboard-go *{
+  color:#075b91!important;
+}
+/* Fixed bottom navigation must not cover the final form fields or action buttons. */
+@media(max-width:760px){
+  html[data-shadab-theme="light"] body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+  html[data-shadab-theme="light"] body :is(.app,.main-content,#mainContent,#dashboardCard){
+    scroll-padding-bottom:calc(125px + env(safe-area-inset-bottom));
+  }
+  #shadabBottomNav{z-index:1200!important}
+}
+/* If a modal is open, the page backdrop must not accidentally dim the modal itself. */
+html[data-shadab-theme="light"] body .modal.show,
+html[data-shadab-theme="light"] body [role="dialog"][aria-modal="true"]{
+  color:#173447!important;
+}
+html[data-shadab-theme="light"] body .modal.show .modal-box,
+html[data-shadab-theme="light"] body [role="dialog"][aria-modal="true"] .modal-box{
+  opacity:1!important;filter:none!important;
+}
+</style>
+<script id="shadab-single-theme-authority-v2">
+(function(){
+  'use strict';
+  const KEY='shadab_theme', OVERRIDE='shadab_theme_user_override_v2';
+  function read(){
+    try{
+      const v=localStorage.getItem(OVERRIDE)||localStorage.getItem(KEY)||'light';
+      return v==='dark'?'dark':'light';
+    }catch(_){return 'light'}
+  }
+  function apply(mode,manual){
+    mode=mode==='dark'?'dark':'light';
+    try{localStorage.setItem(KEY,mode);if(manual)localStorage.setItem(OVERRIDE,mode)}catch(_){}
+    const root=document.documentElement,body=document.body;
+    root.setAttribute('data-shadab-theme',mode);
+    root.classList.toggle('dark-theme',mode==='dark');
+    body.classList.toggle('dark',mode==='dark');
+    body.setAttribute('data-theme',mode);
+    const icon=document.getElementById('menuThemeIcon');
+    const label=document.getElementById('menuThemeText');
+    if(icon)icon.textContent=mode==='dark'?'☀':'☾';
+    if(label)label.textContent=mode==='dark'?'Switch to Light Mode':'Switch to Dark Mode';
+    const meta=document.querySelector('meta[name="theme-color"]');
+    if(meta)meta.setAttribute('content',mode==='dark'?'#080b10':'#f3f7fb');
+    return mode;
+  }
+  window.__shadabApplyThemeV2=apply;
+  window.toggleTheme=function(){apply(read()==='dark'?'light':'dark',true);return false};
+  window.loadTheme=function(){return apply(read(),false)};
+  window.syncThemeMenu=window.loadTheme;
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>apply(read(),false),{once:true});
+  else apply(read(),false);
+  document.addEventListener('click',function(e){
+    const b=e.target&&e.target.closest&&e.target.closest('#shadabMenuPanel [onclick*="theme"],#shadabMenuPanel .theme-toggle,[data-theme-toggle]');
+    if(b){e.preventDefault();e.stopImmediatePropagation();window.toggleTheme()}
+  },true);
+})();
+</script>
+<!-- END GLOBAL LIGHT THEME NORMALIZATION -->
 </body>
 </html>
