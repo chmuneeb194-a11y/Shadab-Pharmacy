@@ -22245,7 +22245,7 @@ document.addEventListener('touchstart',e=>{if(e.target?.id==='area')repairArea()
 </style>
 <!-- ===== END PREMIUM GLASS 3D BOTTOM NAV ===== -->
 
-<style id="shadab-bottom-nav-premium-glass-v2">
+<style id="shadab-bottom-nav-premium-glass-v2-duplicate-legacy">
 /* Visual-only refinement: keep existing navigation markup, handlers and responsive geometry. */
 #shadabBottomNav{
   background:linear-gradient(155deg,rgba(14,43,59,.94),rgba(3,15,25,.97) 58%,rgba(8,34,48,.96))!important;
@@ -26856,5 +26856,274 @@ new MutationObserver(resizeHeader).observe($('sp35LoginButton')||document.docume
 })();
 </script>
 <!-- END SHADAB PHARMACY MASTER STABILITY PATCH -->
+
+<!-- SHADAB PHARMACY — FORENSIC REPAIR LAYER 2026-12-10 -->
+<style id="shadab-forensic-repair-v1-css">
+/* Header account name: override older nowrap/ellipsis rules without colliding with menu. */
+#sp35LoginButton,
+#sp35LoginButton.sp35-name-glow-box,
+#sp35LoginButton.sp35-master-header-clean {
+  flex:0 1 auto!important; min-width:0!important;
+  width:auto!important; max-width:clamp(82px,38vw,230px)!important;
+  height:auto!important; min-height:0!important;
+  white-space:normal!important; overflow:visible!important;
+  text-overflow:clip!important; overflow-wrap:anywhere!important;
+  word-break:normal!important; line-height:1.18!important;
+  text-align:center!important; display:inline-flex!important;
+  align-items:center!important; justify-content:center!important;
+  box-sizing:border-box!important;
+}
+#shadabHamburger{flex:0 0 auto!important;min-width:42px!important}
+@media(max-width:420px){
+  #sp35LoginButton,#sp35LoginButton.sp35-name-glow-box,#sp35LoginButton.sp35-master-header-clean{
+    max-width:34vw!important;font-size:10px!important;padding:4px 3px!important;
+  }
+}
+
+/* Light theme: force readable foregrounds for generated financial controls and amounts. */
+html[data-shadab-theme="light"] #summaryDetailModal,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-hero,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-card,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-bank-row,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-list,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-list-row {
+  color:#173447!important;
+}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-card :is(h1,h2,h3,h4,p,label,span,b,strong,small,em),
+html[data-shadab-theme="light"] #summaryDetailModal .sd-hero :is(h1,h2,h3,h4,p,label,span,b,strong,small),
+html[data-shadab-theme="light"] #summaryDetailModal .sd-bank-row :is(label,span,b,strong,small) {
+  color:#173447!important;
+}
+html[data-shadab-theme="light"] #summaryDetailModal input:not([type="checkbox"]):not([type="radio"]),
+html[data-shadab-theme="light"] #summaryDetailModal select,
+html[data-shadab-theme="light"] #summaryDetailModal textarea {
+  color:#173447!important;background:#fff!important;
+  -webkit-text-fill-color:#173447!important;caret-color:#173447!important;
+  border-color:#bdcfdd!important;
+}
+html[data-shadab-theme="light"] #summaryDetailModal input::placeholder,
+html[data-shadab-theme="light"] #summaryDetailModal textarea::placeholder {
+  color:#687d8e!important;opacity:1!important;-webkit-text-fill-color:#687d8e!important;
+}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-stat,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-list-row,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-bank-row {
+  background:#f1f6fa!important;border-color:#d2e0e9!important;
+}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-btn:not(.primary):not(.success):not(.danger) {
+  color:#173447!important;background:#e8f1f7!important;
+}
+
+/* Catalogue light-mode: fix the dark-on-dark title, hints, upload controls and form values. */
+html[data-shadab-theme="light"] #spNpPanel {
+  background:#f5f9fd!important;color:#173447!important;
+}
+html[data-shadab-theme="light"] #spNpHead {
+  background:linear-gradient(135deg,#eaf5fc,#d9ebf7)!important;
+  border-color:#c5dbe9!important;
+}
+html[data-shadab-theme="light"] #spNpHead :is(h1,h2,h3,b,strong,small,p,span) {
+  color:#173447!important;
+}
+html[data-shadab-theme="light"] #spNpPanel :is(h1,h2,h3,h4,label,p,small,.spnp-hint,.spnp-status,.spnp-subtitle) {
+  color:#29465b!important;
+}
+html[data-shadab-theme="light"] #spNpPanel input:not([type="checkbox"]):not([type="radio"]),
+html[data-shadab-theme="light"] #spNpPanel select,
+html[data-shadab-theme="light"] #spNpPanel textarea {
+  color:#173447!important;background:#fff!important;
+  -webkit-text-fill-color:#173447!important;border-color:#c5d5e1!important;
+}
+html[data-shadab-theme="light"] #spNpPanel input::placeholder,
+html[data-shadab-theme="light"] #spNpPanel textarea::placeholder {
+  color:#687d8e!important;opacity:1!important;-webkit-text-fill-color:#687d8e!important;
+}
+html[data-shadab-theme="light"] #spNpPanel .spnp-upload,
+html[data-shadab-theme="light"] #spNpPanel [class*="upload"] {
+  border-color:#9bbbd0!important;
+}
+html[data-shadab-theme="light"] #spNpPanel button,
+html[data-shadab-theme="light"] #spNpPanel button :is(span,b,strong) {
+  color:#fff;
+}
+html[data-shadab-theme="light"] #spNpPanel button:not(.primary):not(.success):not(.danger) {
+  color:#173447!important;
+}
+
+/* Admin launcher cards: avoid navy text on navy glass in Light Mode. */
+html[data-shadab-theme="light"] #spAddedDashboardShortcuts .sp-added-dashboard-card,
+html[data-shadab-theme="light"] #spAddedDashboardShortcuts .sp-added-dashboard-card.sp-added-dashboard-card {
+  background:linear-gradient(145deg,#ffffff,#edf6fb)!important;
+  color:#173447!important;border-color:#c8dce8!important;
+}
+html[data-shadab-theme="light"] #spAddedDashboardShortcuts .sp-added-dashboard-card :is(b,strong,small,p,span) {
+  color:#173447!important;
+}
+
+/* Bank manager must occupy its own full row below bank + amount controls. */
+#sdBankManageBtn{display:block!important;width:100%!important;max-width:none!important;min-height:48px!important;box-sizing:border-box!important;grid-column:1/-1!important;flex:0 0 100%!important;margin:8px 0 0!important}
+#sdBankManager{width:100%!important;max-width:none!important;box-sizing:border-box!important}
+#sdBankManager .sd-list-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;flex-wrap:wrap!important}
+#sdBankManager .sd-list-row b{min-width:0!important;overflow-wrap:anywhere!important}
+#sdBankManager .sd-list-row button{flex:0 0 auto!important}
+
+/* Refresh spinner is intentionally a small glyph, never a low-resolution SP logo. */
+#sp35SyncRefreshBtn .sp35-sync-spin{
+  display:inline-block!important;visibility:visible!important;
+  animation:shadabForensicRefreshSpin .8s linear infinite!important;
+  transform-origin:50% 50%!important;
+}
+@keyframes shadabForensicRefreshSpin{to{transform:rotate(360deg)}}
+
+/* Keep icon containers optically consistent without replacing the approved SP artwork. */
+#spAddedDashboardShortcuts .sp-added-dashboard-icon,
+#spContactsDashboardFinal .shared-doc-icon {
+  display:grid!important;place-items:center!important;flex:0 0 54px!important;
+  width:54px!important;height:54px!important;box-sizing:border-box!important;
+}
+#spAddedDashboardShortcuts .sp-added-dashboard-icon :is(svg,img),
+#spContactsDashboardFinal .shared-doc-icon :is(svg,img) {
+  display:block!important;width:30px!important;height:30px!important;
+  max-width:72%!important;max-height:72%!important;object-fit:contain!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #sp35SyncRefreshBtn .sp35-sync-spin{animation:none!important}
+}
+</style>
+<script id="shadab-forensic-repair-v1-js">
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const toast=m=>{try{window.toast35?.(m)||window.toast?.(m)}catch(e){}};
+
+  /* Bank manager placement: move out of the half-width bank column. */
+  function placeBankManager(){
+    const sel=$('sdBankName'),btn=$('sdBankManageBtn');
+    if(!sel||!btn)return;
+    const row=sel.closest('.sd-bank-row');
+    if(row&&btn.parentElement!==row.parentElement)row.insertAdjacentElement('afterend',btn);
+    btn.style.width='100%';
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',placeBankManager,{once:true});
+  else placeBankManager();
+  const bankModal=$('summaryDetailModal');
+  if(bankModal)new MutationObserver(placeBankManager).observe(bankModal,{childList:true,subtree:true});
+
+  /* The two legacy bank add-option handlers are already bound to the select.
+     Capture the special option once, preventing duplicate prompts and writes. */
+  document.addEventListener('change',function(e){
+    const sel=e.target;
+    if(!sel||sel.id!=='sdBankName'||sel.value!=='__ADD_BANK__')return;
+    e.stopImmediatePropagation();
+    const name=window.prompt('Enter new Bank / Payment name');
+    const base=['Easy Paisa Office','Alflah Bank 1936','HBL Office','Meezan 9526','Meezan 7695','Pending'];
+    const key='shadab_custom_banks_v1';
+    let rows=[];try{const x=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(x))rows=x.map(v=>String(v||'').trim()).filter(Boolean)}catch(_){}
+    if(name&&name.trim()){
+      const clean=name.trim();
+      if(base.some(x=>x.toLowerCase()===clean.toLowerCase())||rows.some(x=>x.toLowerCase()===clean.toLowerCase())){
+        toast('This bank already exists');
+      }else{
+        rows.push(clean);
+        try{localStorage.setItem(key,JSON.stringify([...new Set(rows)]));toast('Bank added and saved on this device')}
+        catch(_){toast('Could not save bank list on this device')}
+      }
+      const keep=name&&name.trim()&&!base.some(x=>x.toLowerCase()===name.trim().toLowerCase())?name.trim():'';
+      try{window.spAddBankOptionRefresh?.()}catch(_){}
+      try{
+        const current=$('sdBankName');
+        if(current){
+          const values=[...base,...rows];
+          current.innerHTML='';
+          values.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;current.appendChild(o)});
+          const add=document.createElement('option');add.value='__ADD_BANK__';add.textContent='＋ Add Bank';current.appendChild(add);
+          current.value=keep&&values.includes(keep)?keep:base[0];
+        }
+      }catch(_){}
+    }else{
+      try{window.spAddBankOptionRefresh?.()}catch(_){}
+      const current=$('sdBankName');if(current)current.value=base[0];
+    }
+  },true);
+
+  /* Refresh must sync/hydrate, not reload the page and flash a degraded logo. */
+  const oldRefresh=window.sp35ManualServerRefresh;
+  let refreshing=false;
+  async function refreshAndHydrate(){
+    if(refreshing)return false;
+    refreshing=true;
+    const btn=$('sp35SyncRefreshBtn');
+    const old=btn?.innerHTML;
+    const syncText=$('syncText');
+    if(btn){btn.disabled=true;btn.innerHTML='<span class="sp35-sync-spin" aria-hidden="true">↻</span>';btn.setAttribute('aria-busy','true')}
+    if(syncText)syncText.textContent='Refreshing and syncing…';
+    try{
+      if(!navigator.onLine){toast('Offline — local data is safe. Refresh when internet returns.');return false}
+      let result=true;
+      if(typeof oldRefresh==='function')result=await oldRefresh.apply(this,arguments);
+      if(result===false)return false;
+      try{await window.loadSignedInAssignment?.(true)}catch(e){console.warn('Assignment refresh:',e)}
+      try{await window.spV7HydrateSharedDocuments?.(true)}catch(e){console.warn('Shared documents refresh:',e)}
+      try{await window.syncMasterFieldDashboard?.()}catch(e){console.warn('Master dashboard refresh:',e)}
+      try{await window.refreshSpAddedSalesmanLive?.()}catch(e){console.warn('Salesman dashboard refresh:',e)}
+      try{window.renderSummaryDetail?.()}catch(e){}
+      if(syncText)syncText.textContent='✓ Refresh completed';
+      toast('Refresh completed');
+      return result;
+    }catch(e){
+      console.error('Shadab refresh failed:',e);
+      if(syncText)syncText.textContent='✕ Refresh failed — local data is safe';
+      toast('Refresh failed — local data remains safe');
+      return false;
+    }finally{
+      refreshing=false;
+      if(btn){btn.disabled=false;btn.innerHTML=old||'↻';btn.removeAttribute('aria-busy')}
+    }
+  }
+  window.sp35ManualServerRefresh=refreshAndHydrate;
+
+  /* Intercept the old reload-only pull gesture and route it through the same safe refresh. */
+  let start=null,scrollNode=null,armed=false,lastPull=0;
+  const isExcluded=t=>!!t?.closest?.('input,textarea,select,button,a,[role="button"],[role="dialog"],.modal.show,#spNpOverlay.spnp-open,.spnp-viewer-body');
+  const findScroller=t=>{
+    for(let n=t?.parentElement;n&&n!==document.body;n=n.parentElement){
+      const cs=getComputedStyle(n);
+      if(/auto|scroll|overlay/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+4)return n;
+    }
+    return document.scrollingElement||document.documentElement;
+  };
+  document.addEventListener('touchstart',e=>{
+    armed=false;start=null;scrollNode=null;
+    if(e.touches?.length!==1||isExcluded(e.target))return;
+    const t=e.touches[0],node=findScroller(e.target);
+    if((node?.scrollTop||0)>2)return;
+    start={x:t.clientX,y:t.clientY};scrollNode=node;armed=true;
+  },{passive:true,capture:true});
+  document.addEventListener('touchend',e=>{
+    if(!armed||!start||!e.changedTouches?.length)return;
+    const t=e.changedTouches[0],dy=t.clientY-start.y,dx=t.clientX-start.x;
+    const top=(scrollNode?.scrollTop??window.scrollY??0)<=3;
+    armed=false;start=null;scrollNode=null;
+    if(dy>90&&Math.abs(dx)<65&&top&&Date.now()-lastPull>5000){
+      lastPull=Date.now();
+      e.stopImmediatePropagation();
+      refreshAndHydrate();
+    }
+  },{passive:true,capture:true});
+  document.addEventListener('touchcancel',()=>{armed=false;start=null;scrollNode=null},{passive:true,capture:true});
+
+  /* Keep the account label measurable after async login/profile render. */
+  function fitName(){
+    const b=$('sp35LoginButton');if(!b)return;
+    const text=(b.textContent||'').trim();
+    b.title=text;b.setAttribute('aria-label',text||'Current account');
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fitName,{once:true});else fitName();
+  const nameNode=$('sp35LoginButton');
+  if(nameNode)new MutationObserver(fitName).observe(nameNode,{childList:true,characterData:true,subtree:true});
+})();
+</script>
+<!-- END SHADAB PHARMACY FORENSIC REPAIR LAYER -->
+
 </body>
 </html>
