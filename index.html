@@ -26600,8 +26600,8 @@ window.addEventListener('online',()=>{if($('shadabRemindersModal')?.classList.co
   .summary-scanner-launcher::after { animation: none !important; }
 }
 </style>
-</body>
-</html>
+
+
 
 <style id="shadab-cross-browser-accessibility-v1">
 /* Light-mode contrast: keep labels, upload controls and form text readable. */
@@ -26627,3 +26627,234 @@ html[data-shadab-theme="dark"] body textarea{color:#f3f7fc!important;}
 #spV21InstallHint li{margin:4px 0;}
 .sp-v12-bio-trigger .bio-label{white-space:normal;text-align:center;}
 </style>
+
+<!-- SHADAB PHARMACY MASTER STABILITY PATCH 2026-12-10 -->
+<style id="shadab-master-stability-css">
+/* Unified theme tokens and readable Summary Detail in Light Mode. */
+html[data-shadab-theme="light"]{
+  color-scheme:light;
+  --sp-surface:#ffffff;--sp-surface-soft:#f3f7fb;--sp-ink:#173447;--sp-muted:#526779;--sp-border:#d7e3ec;
+}
+html[data-shadab-theme="dark"]{color-scheme:dark}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-card{
+  background:#fff!important;color:#173447!important;border-color:#d7e3ec!important;
+  box-shadow:0 8px 24px rgba(25,65,90,.08)!important;
+}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-card h4,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-card b,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-card strong,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-card span,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-card label,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-bottom,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-bottom span{
+  color:#173447!important;
+}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-field input,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-bank select,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-bank input{
+  background:#fff!important;color:#173447!important;border:1px solid #c8d8e4!important;
+}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-stat,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-list-row{
+  background:#f1f6fa!important;color:#173447!important;border-color:#d7e3ec!important;
+}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-empty,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-muted,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-field label,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-bank label,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-stat span{
+  color:#526779!important;
+}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-bottom{
+  background:linear-gradient(135deg,#eaf4fb,#dcecf7)!important;border-color:#bfd7e7!important;
+}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-bottom strong{color:#075b91!important}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-table th,
+html[data-shadab-theme="light"] #summaryDetailModal .sd-table td{color:#173447!important;border-color:#d7e3ec!important}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-btn:not(.primary):not(.success):not(.danger){background:#e8f1f7!important;color:#173447!important}
+html[data-shadab-theme="light"] #summaryDetailModal .sd-btn.danger{color:#fff!important}
+
+/* Full username visibility without pushing the hamburger off-screen. */
+#sp35LoginButton{
+  flex:0 1 auto!important;min-width:0!important;max-width:min(42vw,360px)!important;
+  width:auto!important;height:auto!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;line-height:1.2!important;text-align:right!important;
+}
+#sp35LoginButton.sp35-name-glow-box{max-width:min(42vw,360px)!important;min-width:0!important}
+#shadabHamburger{flex:0 0 auto!important}
+.nav{min-width:0!important;gap:clamp(5px,1.2vw,14px)!important}
+.brand{flex:1 1 auto!important;min-width:0!important}
+.brand>div{min-width:0!important}
+.brand b{overflow-wrap:anywhere}
+@media(max-width:420px){
+  #sp35LoginButton{font-size:10px!important;padding:4px 2px!important;max-width:34vw!important}
+  .brand b{font-size:14px!important}
+  .brand small{font-size:9px!important}
+}
+
+/* Consistent icon footprint and touch target across screen sizes. */
+.top-action-icon,.financial-tool-card,.shared-doc-card,.sp-added-dashboard-card{
+  -webkit-tap-highlight-color:transparent;
+}
+.top-action-icon .tai-icon{width:58px;min-width:58px;height:58px;display:grid;place-items:center}
+.top-action-icon .tai-icon svg{width:44px;height:44px;display:block}
+.spnp-sales-3d-icon,.spnp-entry-icon{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center}
+.spnp-sales-3d-icon svg,.spnp-entry-icon svg{width:42px!important;height:42px!important;display:block}
+button:focus-visible,[role="button"]:focus-visible{outline:3px solid rgba(0,122,255,.65)!important;outline-offset:3px}
+@media(max-width:680px){
+  button,.shared-doc-card{touch-action:manipulation}
+  .top-action-icon .tai-icon{width:52px;min-width:52px;height:52px}
+  .top-action-icon .tai-icon svg{width:40px;height:40px}
+}
+
+#sdBankManager[hidden]{display:none!important}
+#sdBankManager{padding:10px;border:1px solid rgba(64,178,255,.24);border-radius:12px;background:rgba(0,122,255,.045)}
+#sdBankManageBtn{margin-top:7px;width:100%;min-height:38px}
+html[data-shadab-theme="light"] #sdBankManager{background:#f6f9fc;border-color:#d7e3ec}
+html[data-shadab-theme="light"] #sdBankManager small{color:#526779!important}
+/* Reduce heavy blur/compositing on phones to improve scroll smoothness. */
+@media(max-width:760px){
+  .card,.topbar,.offline-bar,.optional-row,.dash-stat{
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  }
+  .app{overflow-x:clip}
+  body{overscroll-behavior-y:contain}
+  #summaryDetailModal .modal-box{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px)}
+}
+</style>
+<script id="shadab-master-stability-js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const safeToast=m=>{try{window.toast35?.(m)||window.toast?.(m)}catch(e){}};
+
+/* Single theme entry point: keep legacy body class and current root attribute in sync. */
+function readTheme(){try{const forced=localStorage.getItem('shadab_theme_user_override_v2');if(forced==='dark'||forced==='light')return forced;return localStorage.getItem('shadab_theme')==='dark'?'dark':'light'}catch(e){return 'light'}}
+function applyTheme(theme,manual){
+  theme=theme==='dark'?'dark':'light';
+  try{localStorage.setItem('shadab_theme',theme);if(manual)localStorage.setItem('shadab_theme_user_override_v2',theme)}catch(e){}
+  const root=document.documentElement,body=document.body;
+  root?.setAttribute('data-shadab-theme',theme);root?.classList.toggle('dark-theme',theme==='dark');
+  body?.classList.toggle('dark',theme==='dark');body?.setAttribute('data-theme',theme);
+  const icon=$('menuThemeIcon'),label=$('menuThemeText');
+  if(icon)icon.textContent=theme==='dark'?'☀':'☾';
+  if(label)label.textContent=theme==='dark'?'Switch to Light Mode':'Switch to Dark Mode';
+  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='dark'?'#080b10':'#f5f5f7';
+  return theme;
+}
+window.__shadabApplyThemeV2=applyTheme;
+window.toggleTheme=function(){applyTheme(readTheme()==='dark'?'light':'dark',true);return false};
+window.loadTheme=function(){return applyTheme(readTheme(),false)};
+window.syncThemeMenu=window.loadTheme;
+document.addEventListener('click',e=>{
+  const b=e.target?.closest?.('#shadabMenuPanel [onclick*="theme"],#shadabMenuPanel .theme-toggle,[data-theme-toggle]');
+  if(b){e.preventDefault();e.stopImmediatePropagation();window.toggleTheme()}
+},true);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>applyTheme(readTheme(),false),{once:true});
+else applyTheme(readTheme(),false);
+
+/* Persistent bank directory manager. Removing a directory option never edits historical receipts. */
+const BANK_KEY='shadab_custom_banks_v1';
+const BANK_BASE=['Easy Paisa Office','Alflah Bank 1936','HBL Office','Meezan 9526','Meezan 7695','Pending'];
+const readBanks=()=>{try{const x=JSON.parse(localStorage.getItem(BANK_KEY)||'[]');return Array.isArray(x)?[...new Set(x.map(v=>String(v||'').trim()).filter(Boolean))]:[]}catch(e){return []}};
+const writeBanks=x=>{try{localStorage.setItem(BANK_KEY,JSON.stringify([...new Set(x.map(v=>String(v||'').trim()).filter(Boolean))]))}catch(e){safeToast('Bank list could not be saved on this device')}};
+function refreshBankSelect(keep){
+  const sel=$('sdBankName');if(!sel)return;
+  const current=keep??sel.value,custom=readBanks();
+  sel.innerHTML=[...BANK_BASE,...custom].map(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;return o}).reduce((h,o)=>h+o.outerHTML,'')+'<option value="__ADD_BANK__">＋ Add Bank</option>';
+  if(current&&[...sel.options].some(o=>o.value===current))sel.value=current;
+  else sel.value=BANK_BASE[0];
+}
+function ensureBankManager(){
+  const sel=$('sdBankName');if(!sel||sel.dataset.shadabManagerReady==='1')return;
+  sel.dataset.shadabManagerReady='1';
+  let btn=$('sdBankManageBtn');
+  if(!btn){btn=document.createElement('button');btn.type='button';btn.id='sdBankManageBtn';btn.className='sd-btn';btn.textContent='Manage Banks';sel.closest('.sd-bank')?.appendChild(btn)}
+  btn.onclick=renderBankManager;
+  let panel=$('sdBankManager');
+  if(!panel){panel=document.createElement('div');panel.id='sdBankManager';panel.className='sd-list';panel.hidden=true;panel.setAttribute('aria-label','Manage saved bank options');$('sdBankList')?.parentNode?.insertBefore(panel,$('sdBankList'))}
+  refreshBankSelect(sel.value);
+  sel.addEventListener('change',function(){
+    if(this.value!=='__ADD_BANK__')return;
+    const name=prompt('Enter new Bank / Payment name');
+    if(name&&name.trim()){
+      const clean=name.trim(),all=readBanks();
+      if(BANK_BASE.includes(clean)||all.some(x=>x.toLowerCase()===clean.toLowerCase())){safeToast('This bank already exists')}
+      else{all.push(clean);writeBanks(all);safeToast('Bank added and saved')}
+      refreshBankSelect(clean);
+    }else refreshBankSelect(BANK_BASE[0]);
+  });
+}
+function renderBankManager(forceOpen){
+  const p=$('sdBankManager');if(!p)return;
+  const rows=readBanks();
+  p.hidden=forceOpen===true?false:!p.hidden;
+  if(p.hidden)return;
+  p.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>Saved Bank Options</b><button type="button" class="sd-btn" data-bank-close>Close</button></div>'+
+    (rows.length?rows.map((n,i)=>'<div class="sd-list-row"><b>'+n.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b><button type="button" class="sd-btn danger" data-bank-delete="'+i+'">Delete option</button></div>').join(''):'<div class="sd-empty">No custom banks saved.</div>')+
+    '<small style="display:block;margin-top:6px">Deleting an option only removes it from the dropdown. Old receipts and summaries remain unchanged.</small>';
+}
+document.addEventListener('click',e=>{
+  if(e.target?.closest?.('[data-bank-close]')){$('sdBankManager').hidden=true;return}
+  const b=e.target?.closest?.('[data-bank-delete]');if(!b)return;
+  const i=Number(b.dataset.bankDelete),rows=readBanks();if(!Number.isInteger(i)||i<0||i>=rows.length)return;
+  const name=rows[i];if(!confirm('Remove "'+name+'" from the bank dropdown? Historical receipts will be kept.'))return;
+  rows.splice(i,1);writeBanks(rows);refreshBankSelect();renderBankManager(true);safeToast('Bank option removed. Historical records preserved.');
+});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureBankManager,{once:true});else ensureBankManager();
+new MutationObserver(()=>{if($('sdBankName')&&!$('sdBankName').dataset.shadabManagerReady)ensureBankManager()}).observe(document.documentElement,{childList:true,subtree:true});
+
+/* Reliable pull-down refresh only when page is at the top and no modal/input gesture is active. */
+let touchY=0,touchX=0,armed=false;
+document.addEventListener('touchstart',e=>{
+  if(e.touches?.length!==1)return;
+  const t=e.touches[0];touchY=t.clientY;touchX=t.clientX;
+  armed=(window.scrollY<=2&&document.documentElement.scrollTop<=2&&!e.target.closest('input,textarea,select,button,[role="dialog"],.modal.show,#spNpOverlay.spnp-open'));
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!armed||!e.changedTouches?.length)return;
+  const t=e.changedTouches[0],dy=t.clientY-touchY,dx=t.clientX-touchX;armed=false;
+  if(dy>105&&Math.abs(dx)<70&&window.scrollY<=4){
+    safeToast('Refreshing Shadab Pharmacy…');
+    setTimeout(()=>{try{window.location.reload()}catch(_){location.href=location.href}},180);
+  }
+},{passive:true});
+document.addEventListener('touchcancel',()=>{armed=false},{passive:true});
+
+/* New Product entry should mount immediately when an authenticated REST session becomes available. */
+function remountProductEntry(){
+  try{
+    const session=window.shadabRestCurrentSession?.();
+    const box=$('spContactsDashboardFinal');
+    const api=window.spNewProductCatalogue;
+    if(!session?.uid||!box||!api||typeof api.openCatalogueReadOnly!=='function')return;
+    let tile=$('spNpSalesmanEntry');
+    if(!tile){
+      tile=document.createElement('button');tile.type='button';tile.id='spNpSalesmanEntry';
+      tile.className='shared-doc-card';tile.setAttribute('aria-label','Open New Product Catalogue');
+      tile.innerHTML='<span aria-hidden="true" class="shared-doc-icon spnp-sales-3d-icon"><svg viewBox="0 0 64 64"><path fill="rgba(255,255,255,.94)" d="M18 8h22l8 8v39H18Z"/><path fill="rgba(58,105,205,.55)" d="M40 8v11h8Z"/><path d="M24 27h18M24 34h18M24 41h12" stroke="#1383df" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="45" r="12" fill="#07d9c4" stroke="rgba(255,255,255,.9)" stroke-width="2"/><path d="m39 45 4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="shared-doc-copy"><b>New Product</b><small>Product image · company · common rate</small></span><span class="shared-doc-arrow">›</span>';
+      tile.addEventListener('click',()=>api.openCatalogueReadOnly());
+    }
+    tile.style.gridColumn='1 / -1';tile.style.width='100%';tile.style.boxSizing='border-box';
+    const customer=$('spCustomerContactsFieldCard');
+    if(customer&&customer.parentNode!==box)box.appendChild(customer);
+    if(customer&&customer.parentNode===box){if(tile.parentNode!==box||tile.previousElementSibling!==customer)customer.insertAdjacentElement('afterend',tile)}
+    else if(tile.parentNode!==box)box.appendChild(tile);
+  }catch(e){}
+}
+let tries=0;const entryTimer=setInterval(()=>{
+  tries++;remountProductEntry();
+  if($('spNpSalesmanEntry')||tries>=40)clearInterval(entryTimer);
+},250);
+window.addEventListener('storage',remountProductEntry);
+window.addEventListener('online',remountProductEntry);
+
+/* Avoid accidental layout clipping of the signed-in account label on resize. */
+const resizeHeader=()=>{const b=$('sp35LoginButton');if(b){b.title=b.textContent.trim();b.setAttribute('aria-label',b.textContent.trim()||'Current account')}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',resizeHeader,{once:true});else resizeHeader();
+new MutationObserver(resizeHeader).observe($('sp35LoginButton')||document.documentElement,{childList:true,characterData:true,subtree:true});
+})();
+</script>
+<!-- END SHADAB PHARMACY MASTER STABILITY PATCH -->
+</body>
+</html>
