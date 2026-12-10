@@ -23854,7 +23854,8 @@ async function clearCompletedDraftImages(rows){
  function normalizeCompanies(x){const src=Array.isArray(x)?x:DEFAULT_COMPANIES;return [...new Set(src.map(v=>String(v||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));}
  function normalizeProductNames(x){const seen=new Set(),out=[];for(const raw of (Array.isArray(x)?x:[])){const name=String(raw??'').replace(/\s+/g,' ').trim();const key=name.toLocaleLowerCase();if(name.length<2||name.length>140||seen.has(key))continue;seen.add(key);out.push(name)}return out;}
  function normalizeProductRateKey(value){return String(value??'').replace(/\s+/g,' ').trim().toLocaleLowerCase();}
- // Display-only catalogue ordering: never mutates product records or their stored IDs.
+ // DISPLAY ONLY: sorting is applied to copied arrays for screen/PDF presentation.
+ // PDF database import, product matching, draft persistence and Firebase publication keep source order and original records/IDs.
  const catalogueCollator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
  function catalogueProductSortParts(value){
   const name=String(value??'').replace(/\s+/g,' ').trim();
@@ -24468,16 +24469,16 @@ async function loadManifest(){
    if(img){try{
     const fit=await toPdfImage(img);
     const drawW=imageBoxW*.6885,drawH=imageBoxH*.6885;
-    const drawX=imageBoxX+(imageBoxW-drawW)/2,drawY=imageBoxY+(imageBoxH-drawH)/2;
+    const drawX=imageBoxX+(imageBoxW-drawW)/2,drawY=Math.max(imageBoxY+.2,imageBoxY+(imageBoxH-drawH)/2-1.25); // Lift product artwork slightly within its image area.
     doc.addImage(fit.src,'JPEG',drawX,drawY,drawW,drawH,undefined,'FAST');
    }catch(e){console.warn('PDF product image omitted',p.id,e)}}else{
     doc.setFillColor(235,243,249);doc.roundedRect(imageBoxX+1,imageBoxY+1,imageBoxW-2,imageBoxH-2,1.2,1.2,'F');
     doc.setTextColor(104,128,148);doc.setFont('helvetica','normal');doc.setFontSize(5.8);doc.text('IMAGE NOT CACHED',x+cardW/2,imageBoxY+imageBoxH/2,{align:'center',maxWidth:imageBoxW-3});
    }
-   const nameY=y+cardH*.735,companyY=y+cardH*.805,rateY=y+cardH-4.0;
+   const nameY=y+cardH*.665,companyY=y+cardH*.735,rateY=y+cardH-3.7; // Reserve a clean company-name row above the price strip.
    doc.setTextColor(16,42,67);doc.setFont('helvetica','bold');doc.setFontSize(7.2);let name=String(p.name||'');while(name.length>3&&doc.getTextWidth(name)>cardW-5)name=name.slice(0,-2).trimEnd()+'…';doc.text(name,x+cardW/2,nameY,{align:'center',maxWidth:cardW-4});
    doc.setTextColor(91,119,145);doc.setFont('helvetica','normal');doc.setFontSize(6.3);let company=String(p.company||'');while(company.length>3&&doc.getTextWidth(company)>cardW-5)company=company.slice(0,-2).trimEnd()+'…';doc.text(company,x+cardW/2,companyY,{align:'center',maxWidth:cardW-4});
-   const gstA=Number(p.gstA)||0,gstB=Number(p.gstB)||0,gstRate=gstA+gstB,hasGst=(p.gstA!==null&&p.gstA!==undefined&&p.gstA!=='')||(p.gstB!==null&&p.gstB!==undefined&&p.gstB!==''),gstAmount=hasGst?Number(p.rate||0)*gstRate/100:0,mrp=Number(p.rate||0)+gstAmount;doc.setFillColor(0,133,119);doc.roundedRect(x+1.4,y+cardH-8.2,cardW-2.8,6.9,.9,.9,'F');doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);doc.setFontSize(4.8);if(hasGst){doc.text('R.P. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2})+' + '+gstRate+'%',x+cardW/2,y+cardH-6.5,{align:'center',maxWidth:cardW-4});doc.setFontSize(4.5);doc.text('GST Rs. '+gstAmount.toLocaleString('en-PK',{maximumFractionDigits:2})+' = MRP Rs. '+mrp.toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-3.7,{align:'center',maxWidth:cardW-4});}else{doc.setFontSize(5.2);doc.text('MRP Rs. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-4.0,{align:'center',maxWidth:cardW-4});}
+   const gstA=Number(p.gstA)||0,gstB=Number(p.gstB)||0,gstRate=gstA+gstB,hasGst=(p.gstA!==null&&p.gstA!==undefined&&p.gstA!=='')||(p.gstB!==null&&p.gstB!==undefined&&p.gstB!==''),gstAmount=hasGst?Number(p.rate||0)*gstRate/100:0,mrp=Number(p.rate||0)+gstAmount;doc.setFillColor(0,133,119);doc.roundedRect(x+1.4,y+cardH-7.5,cardW-2.8,6.3,.9,.9,'F');doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);doc.setFontSize(4.8);if(hasGst){doc.text('R.P. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2})+' + '+gstRate+'%',x+cardW/2,y+cardH-5.75,{align:'center',maxWidth:cardW-4});doc.setFontSize(4.5);doc.text('GST Rs. '+gstAmount.toLocaleString('en-PK',{maximumFractionDigits:2})+' = MRP Rs. '+mrp.toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-3.15,{align:'center',maxWidth:cardW-4});}else{doc.setFontSize(5.2);doc.text('MRP Rs. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-3.65,{align:'center',maxWidth:cardW-4});}
   }
   const blob=doc.output('blob');const safe=(selectedCompany==='__ALL__'?'All-Companies':selectedCompany).replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');const file=new File([blob],`Shadab-Pharmacy-${safe}-Catalogue.pdf`,{type:'application/pdf'});
   // PDF creation is asynchronous, so Web Share must happen from a fresh, explicit tap after preparation.
