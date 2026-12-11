@@ -27970,51 +27970,39 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
 </script>
 <!-- SHADAB PHARMACY — FINAL INTERACTION / MASTER MODAL RESTORE -->
 <style id="sp-lamp-drag-close-admin-restore">
-/* Only the startup salesman auth modal is styled here. Do not touch original Master Control UI. */
+/* Startup login cannot be dismissed until an authenticated session exists. */
 #sp35AuthModal.sp-login-gate .modal-head .close{
  display:flex!important;align-items:center!important;justify-content:center!important;
- position:relative!important;visibility:visible!important;opacity:1!important;
  width:38px!important;height:38px!important;min-width:38px!important;
  color:#fff!important;background:rgba(255,255,255,.14)!important;
  border:1px solid rgba(255,255,255,.32)!important;border-radius:50%!important;
  font-size:25px!important;line-height:1!important;z-index:5!important;
 }
 #sp35AuthModal.sp-login-gate .sp-login-pull{
- touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;
- cursor:grab!important;z-index:4!important;transition:transform .12s ease-out!important;
+ touch-action:manipulation!important;user-select:none!important;-webkit-user-select:none!important;
+ cursor:pointer!important;z-index:4!important;
 }
-#sp35AuthModal.sp-login-gate .sp-login-pull:active{cursor:grabbing!important}
-#sp35AuthModal.sp-login-gate .sp-login-cord{
- transform-origin:top center!important;transition:transform .16s ease-out!important;
-}
-#sp35AuthModal.sp-login-gate .sp-login-pull.sp-pulling{
- transform:translateY(var(--sp-cord-pull,0px))!important;
-}
-#sp35AuthModal.sp-login-gate .sp-login-cord.sp-pulling{
- transform:translateY(var(--sp-cord-pull,0px)) rotate(3deg)!important;
-}
-#sp35AuthModal.sp-login-gate .sp-login-pull.sp-snap{
- animation:spCordSnap .38s cubic-bezier(.2,.8,.25,1);
-}
-#sp35AuthModal.sp-login-gate .sp-login-cord.sp-snap{
- animation:spCordSwing .48s ease-out;
-}
-@keyframes spCordSnap{
+#sp35AuthModal.sp-login-gate .sp-login-cord{transform-origin:top center!important}
+#sp35AuthModal.sp-login-gate .sp-login-pull.sp-pull-animate{animation:spPullDown .42s ease-in-out}
+#sp35AuthModal.sp-login-gate .sp-login-cord.sp-pull-animate{animation:spCordWiggle .58s ease-out}
+@keyframes spPullDown{
  0%{transform:translateY(0)}
- 35%{transform:translateY(16px) scaleY(1.08)}
- 65%{transform:translateY(-4px)}
+ 22%{transform:translateY(24px) scaleY(1.08)}
+ 48%{transform:translateY(19px)}
+ 72%{transform:translateY(-3px)}
  100%{transform:translateY(0)}
 }
-@keyframes spCordSwing{
+@keyframes spCordWiggle{
  0%{transform:rotate(0)}
- 25%{transform:rotate(9deg)}
- 55%{transform:rotate(-6deg)}
- 78%{transform:rotate(3deg)}
+ 18%{transform:rotate(8deg)}
+ 38%{transform:rotate(-7deg)}
+ 58%{transform:rotate(5deg)}
+ 78%{transform:rotate(-2deg)}
  100%{transform:rotate(0)}
 }
 @media(prefers-reduced-motion:reduce){
  #sp35AuthModal.sp-login-gate .sp-login-pull,
- #sp35AuthModal.sp-login-gate .sp-login-cord{animation:none!important;transition:none!important}
+ #sp35AuthModal.sp-login-gate .sp-login-cord{animation:none!important}
 }
 </style>
 <script id="sp-lamp-drag-close-admin-restore-runtime">
@@ -28024,22 +28012,16 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
   const modal=document.getElementById('sp35AuthModal');
   const pull=modal?.querySelector('.sp-login-pull');
   const cord=modal?.querySelector('.sp-login-cord');
-  if(pull&&cord&&pull.dataset.dragPullBound!=='1'){
-   pull.dataset.dragPullBound='1';
+  if(pull&&cord&&pull.dataset.tapPullBound!=='1'){
+   pull.dataset.tapPullBound='1';
    const colors=[
     ['#e8b95e','rgba(255,190,90,.34)'],['#58bfd7','rgba(88,191,215,.34)'],
     ['#dc78a8','rgba(220,120,168,.34)'],['#82c99a','rgba(130,201,154,.34)'],
     ['#9998e8','rgba(153,152,232,.34)']
    ];
-   let index=0,startY=0,pointer=null,maxPull=0;
-   const setPull=y=>{
-    const amount=Math.max(0,Math.min(74,y));
-    pull.style.setProperty('--sp-cord-pull',amount+'px');
-    cord.style.setProperty('--sp-cord-pull',amount+'px');
-    pull.classList.toggle('sp-pulling',amount>0);
-    cord.classList.toggle('sp-pulling',amount>0);
-   };
-   const changeColor=()=>{
+   let index=0;
+   pull.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
     index=(index+1)%colors.length;
     modal.style.setProperty('--sp-login-color',colors[index][0]);
     modal.style.setProperty('--sp-login-glow',colors[index][1]);
@@ -28047,51 +28029,132 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
      el.style.setProperty('--sp-login-color',colors[index][0]);
      el.style.setProperty('--sp-login-glow',colors[index][1]);
     });
-   };
-   const snap=()=>{
-    pull.classList.remove('sp-snap');cord.classList.remove('sp-snap');
+    pull.classList.remove('sp-pull-animate');cord.classList.remove('sp-pull-animate');
     void pull.offsetWidth;
-    pull.classList.add('sp-snap');cord.classList.add('sp-snap');
-    setTimeout(()=>{pull.classList.remove('sp-snap');cord.classList.remove('sp-snap')},520);
-   };
-   pull.addEventListener('pointerdown',e=>{
-    pointer=e.pointerId;startY=e.clientY;maxPull=0;
-    try{pull.setPointerCapture(pointer)}catch(_){}
-    e.preventDefault();
+    pull.classList.add('sp-pull-animate');cord.classList.add('sp-pull-animate');
+    setTimeout(()=>{pull.classList.remove('sp-pull-animate');cord.classList.remove('sp-pull-animate')},650);
    });
-   pull.addEventListener('pointermove',e=>{
-    if(pointer!==e.pointerId)return;
-    const dy=Math.max(0,e.clientY-startY);
-    maxPull=Math.max(maxPull,dy);
-    setPull(dy);
-    e.preventDefault();
-   });
-   const end=e=>{
-    if(pointer===null||(e.pointerId!==undefined&&e.pointerId!==pointer))return;
-    const didPull=maxPull>=28;
-    pointer=null;
-    pull.classList.remove('sp-pulling');cord.classList.remove('sp-pulling');
-    pull.style.removeProperty('--sp-cord-pull');cord.style.removeProperty('--sp-cord-pull');
-    if(didPull)changeColor();
-    snap();
-   };
-   pull.addEventListener('pointerup',end);
-   pull.addEventListener('pointercancel',end);
-   /* Keyboard users can activate the pull tab with Enter/Space. A tap does not change color. */
-   pull.addEventListener('click',e=>{if(e.detail===0){changeColor();snap()}e.preventDefault()});
   }
   const close=modal?.querySelector('.modal-head .close');
-  if(close){
-   close.style.setProperty('display','flex','important');
-   close.style.setProperty('visibility','visible','important');
-   close.style.setProperty('opacity','1','important');
-  }
+  if(close){close.style.setProperty('display','flex','important');close.style.setProperty('visibility','visible','important');close.style.setProperty('opacity','1','important');}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
  setTimeout(bind,500);
 })();
 </script>
 <!-- END FINAL INTERACTION / MASTER MODAL RESTORE -->
+
+
+<!-- SHADAB PHARMACY — AUTH REQUIRED + 24 HOUR LOGIN WINDOW -->
+<script id="sp-auth-required-24h">
+(function(){
+ 'use strict';
+ const KEY='shadab_login_window_expires_v1';
+ const DAY=24*60*60*1000;
+ const modal=()=>document.getElementById('sp35AuthModal');
+ const session=()=>{try{return window.shadabRestCurrentSession?.()||null}catch(_){return null}};
+ const validWindow=()=>{
+  try{
+   const exp=Number(localStorage.getItem(KEY)||0);
+   const s=session();
+   return !!(exp>Date.now()&&s?.uid&&s?.refreshToken);
+  }catch(_){return false}
+ };
+ const lockScreen=()=>{
+  const m=modal();if(!m)return;
+  m.classList.add('show','sp-login-gate');
+  document.documentElement.style.overflow='hidden';
+  document.body.style.overflow='hidden';
+ };
+ const unlockScreen=()=>{
+  const m=modal();if(!m)return;
+  m.classList.remove('show');
+  document.documentElement.style.overflow='';
+  document.body.style.overflow='';
+ };
+ function install(){
+  const m=modal();if(!m)return false;
+  /* A valid signed-in session remains usable for 24 hours; no new password prompt. */
+  if(validWindow())unlockScreen();else lockScreen();
+
+  /* Block every unauthenticated dismissal route: X, backdrop and Escape. */
+  if(!window.__spAuthDismissGuard){
+   window.__spAuthDismissGuard=true;
+   const original=window.sp35CloseAuth;
+   window.sp35CloseAuth=function(){
+    if(!validWindow()){lockScreen();try{window.toast35?.('Please login to continue.')}catch(_){}return false}
+    if(typeof original==='function')original.apply(this,arguments);else unlockScreen();
+   };
+   document.addEventListener('click',function(e){
+    const target=e.target;
+    if(target?.closest?.('#sp35AuthModal .modal-head .close')){
+     if(!validWindow()){e.preventDefault();e.stopImmediatePropagation();lockScreen();try{window.toast35?.('Please login to continue.')}catch(_){}}
+    }
+    if(target===m&&!validWindow()){e.preventDefault();e.stopImmediatePropagation();lockScreen()}
+   },true);
+   document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!validWindow()&&modal()?.classList.contains('show')){
+     e.preventDefault();e.stopImmediatePropagation();lockScreen();
+    }
+   },true);
+  }
+
+  /* Start a fresh 24-hour window only after an actual successful login. */
+  if(!window.__spAuth24hLoginHooks){
+   window.__spAuth24hLoginHooks=true;
+   const wrapLogin=(name)=>{
+    const old=window[name];if(typeof old!=='function'||old.__spAuth24hWrapped)return;
+    const wrapped=async function(){
+     const result=await old.apply(this,arguments);
+     const s=session();
+     if(s?.uid){
+      try{localStorage.setItem(KEY,String(Date.now()+DAY))}catch(_){}
+      unlockScreen();
+     }
+     return result;
+    };
+    wrapped.__spAuth24hWrapped=true;window[name]=wrapped;
+   };
+   wrapLogin('sp35Login');
+   wrapLogin('adminLogin');
+   /* A user-initiated logout ends the 24-hour window immediately. */
+   for(const name of ['sp35Logout','logoutAdmin']){
+    const old=window[name];
+    if(typeof old==='function'&&!old.__spAuthLogoutWrapped){
+     const wrapped=async function(){
+      try{localStorage.removeItem(KEY)}catch(_){}
+      const r=await old.apply(this,arguments);
+      lockScreen();
+      return r;
+     };
+     wrapped.__spAuthLogoutWrapped=true;window[name]=wrapped;
+    }
+   }
+  }
+  return true;
+ }
+ function boot(){
+  let tries=0;
+  const t=setInterval(()=>{
+   tries++;
+   if(install()||tries>=80)clearInterval(t);
+  },250);
+  /* REST session restoration can finish after the DOM is ready. Re-check the
+     24-hour lease so a still-valid user is not asked to login again on app reopen. */
+  let checks=0;
+  const restoreCheck=setInterval(()=>{
+   checks++;
+   if(validWindow()){unlockScreen();clearInterval(restoreCheck)}
+   else if(checks>=180){lockScreen();clearInterval(restoreCheck)}
+  },1000);
+  /* Enforce expiry while the app remains open as well. */
+  setInterval(()=>{if(validWindow()){unlockScreen()}else if(Number(localStorage.getItem(KEY)||0)>0){lockScreen()}},10000);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ window.addEventListener('storage',e=>{if(e.key===KEY){if(validWindow())unlockScreen();else lockScreen()}});
+})();
+</script>
+<!-- END AUTH REQUIRED + 24 HOUR LOGIN WINDOW -->
 
 </body>
 </html>
