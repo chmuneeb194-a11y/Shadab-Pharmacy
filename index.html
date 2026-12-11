@@ -27708,75 +27708,171 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
 </script>
 
 
-<!-- SHADAB PHARMACY — LAMP AUTH EXPERIENCE (isolated from existing auth logic) -->
-<style id="shadab-lamp-auth-v1">
-#sp35AuthModal.sp35-lamp-auth{position:fixed!important;inset:0!important;z-index:100000!important;
- background:radial-gradient(ellipse at 24% 50%,rgba(65,79,112,.30),transparent 42%),rgba(3,6,14,.96)!important;
- display:none;align-items:center!important;justify-content:center!important;padding:24px!important;overflow:auto!important}
-#sp35AuthModal.sp35-lamp-auth.show{display:flex!important}
-#sp35AuthModal.sp35-lamp-auth .modal-box{position:relative!important;z-index:2!important;
- width:min(470px,94vw)!important;max-width:470px!important;max-height:calc(100dvh - 40px)!important;
- overflow:auto!important;margin:0!important;border:1px solid rgba(255,255,255,.16)!important;
- border-radius:24px!important;background:linear-gradient(145deg,rgba(23,29,43,.97),rgba(8,12,22,.98))!important;
- color:#f5f6fb!important;box-shadow:0 25px 90px rgba(0,0,0,.58),0 0 45px var(--sp-lamp-glow,rgba(255,190,90,.18))!important;
- padding:26px!important;backdrop-filter:blur(22px)!important}
-#sp35AuthModal.sp35-lamp-auth .modal-head{border:0!important;margin-bottom:18px!important}
-#sp35AuthModal.sp35-lamp-auth .modal-head h3{font:700 27px Georgia,serif!important;letter-spacing:.02em!important;color:var(--sp-lamp-color,#f3bd61)!important}
-#sp35AuthModal.sp35-lamp-auth .field label,#sp35AuthModal.sp35-lamp-auth label{color:#d8deeb!important}
-#sp35AuthModal.sp35-lamp-auth input,#sp35AuthModal.sp35-lamp-auth select{background:rgba(255,255,255,.075)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:12px!important;min-height:44px}
-#sp35AuthModal.sp35-lamp-auth input::placeholder{color:#aeb8c8}
-#sp35AuthModal.sp35-lamp-auth .sp35-btn{background:rgba(255,255,255,.07)!important;color:#e8edf7!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:12px!important}
-#sp35AuthModal.sp35-lamp-auth .sp35-btn.primary,#sp35AuthModal.sp35-lamp-auth .btn.primary{background:var(--sp-lamp-color,#d7a64f)!important;color:#111827!important;border:0!important;font-weight:800!important}
-#sp35AuthModal.sp35-lamp-auth .btn.secondary{background:rgba(255,255,255,.08)!important;color:#eef2fa!important}
-#sp35AuthModal.sp35-lamp-auth .sp35-lamp-stage{position:relative;z-index:1;width:min(380px,34vw);height:490px;display:flex;align-items:center;justify-content:center;flex:none}
-#sp35AuthModal.sp35-lamp-auth .sp35-lamp-stage:before{content:"";position:absolute;width:270px;height:70px;bottom:48px;border-radius:50%;background:radial-gradient(ellipse, var(--sp-lamp-glow,rgba(255,190,90,.4)),transparent 70%);filter:blur(14px)}
-#sp35AuthModal.sp35-lamp-auth .sp35-lamp{position:relative;width:230px;height:390px;filter:drop-shadow(0 20px 28px rgba(0,0,0,.55))}
-#sp35AuthModal.sp35-lamp-auth .sp35-lamp-shade{position:absolute;top:34px;left:22px;width:190px;height:118px;border-radius:95px 95px 28px 28px/95px 95px 25px 25px;
- background:linear-gradient(115deg,#f7f1df 0%,var(--sp-lamp-color,#e8b95e) 32%,#8b6734 75%,#30291f 100%);
- box-shadow:inset 12px 8px 18px rgba(255,255,255,.45),inset -15px -12px 22px rgba(0,0,0,.48),0 0 45px var(--sp-lamp-glow,rgba(255,190,90,.35));transform:perspective(300px) rotateX(-5deg)}
-#sp35AuthModal.sp35-lamp-auth .sp35-lamp-shade:after{content:"";position:absolute;left:15px;right:15px;bottom:-7px;height:14px;border-radius:50%;background:linear-gradient(#fff4d5,#5d472a);box-shadow:0 0 28px var(--sp-lamp-glow,rgba(255,190,90,.5))}
-#sp35AuthModal.sp35-lamp-auth .sp35-lamp-neck{position:absolute;top:146px;left:110px;width:12px;height:185px;border-radius:9px;background:linear-gradient(90deg,#454b55,#e5e8ec 35%,#737b85 65%,#252a32);transform:rotate(-2deg);box-shadow:2px 3px 8px #000}
-#sp35AuthModal.sp35-lamp-auth .sp35-lamp-base{position:absolute;bottom:24px;left:65px;width:112px;height:32px;border-radius:50%;background:linear-gradient(180deg,#e7e9ec,#555d69 55%,#171b22);box-shadow:0 9px 14px #000}
-#sp35AuthModal.sp35-lamp-auth .sp35-lamp-cord{position:absolute;top:130px;left:207px;width:2px;height:115px;background:linear-gradient(#eee,#7b818a);transform:rotate(-5deg);transform-origin:top}
-#sp35AuthModal.sp35-lamp-auth .sp35-lamp-pull{position:absolute;top:236px;left:198px;width:19px;height:32px;border-radius:10px 10px 8px 8px;border:1px solid rgba(255,255,255,.6);background:linear-gradient(90deg,#6d5330,#f2d08a,#75552c);cursor:pointer;box-shadow:0 0 15px var(--sp-lamp-glow,rgba(255,190,90,.4))}
-#sp35AuthModal.sp35-lamp-auth .sp35-lamp-caption{position:absolute;bottom:0;left:0;right:0;text-align:center;color:#b8c1d1;font:12px/1.5 Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase}
-#sp35AuthModal.sp35-lamp-auth .sp35-auth-brand{font:700 14px Georgia,serif;letter-spacing:.28em;color:var(--sp-lamp-color,#e8b95e);text-align:center;margin:0 0 18px}
-@media(max-width:900px){#sp35AuthModal.sp35-lamp-auth{gap:0;padding:14px!important}#sp35AuthModal.sp35-lamp-auth .sp35-lamp-stage{width:100%;height:210px;flex:none;transform:scale(.52);margin:-40px 0 -28px}#sp35AuthModal.sp35-lamp-auth .modal-box{width:min(480px,96vw)!important;padding:20px!important;max-height:calc(100dvh - 16px)!important}#sp35AuthModal.sp35-lamp-auth .sp35-lamp-caption{display:none}}
-@media(min-width:901px){#sp35AuthModal.sp35-lamp-auth{gap:clamp(10px,3vw,54px)}}
+<!-- SHADAB PHARMACY — STARTUP LOGIN GATE + RESPONSIVE LAMP -->
+<style id="sp-login-gate-fix-css">
+#sp35AuthModal.sp-login-gate{
+ position:fixed!important;inset:0!important;z-index:2147483640!important;
+ display:none;align-items:center!important;justify-content:center!important;
+ flex-direction:row!important;gap:clamp(14px,3vw,52px)!important;
+ box-sizing:border-box!important;padding:24px!important;overflow:auto!important;
+ background:radial-gradient(ellipse at 22% 48%,rgba(62,111,143,.20),transparent 42%),rgba(3,7,16,.97)!important;
+}
+#sp35AuthModal.sp-login-gate.show{display:flex!important}
+#sp35AuthModal.sp-login-gate>.modal-box{
+ flex:0 1 460px!important;width:min(460px,94vw)!important;min-width:0!important;
+ max-width:460px!important;max-height:calc(100dvh - 36px)!important;overflow:auto!important;
+ box-sizing:border-box!important;margin:0!important;padding:22px!important;
+ color:#f2f5fb!important;background:linear-gradient(145deg,#1b2433,#080e19)!important;
+ border:1px solid rgba(255,255,255,.16)!important;border-radius:23px!important;
+ box-shadow:0 25px 80px rgba(0,0,0,.55),0 0 35px var(--sp-login-glow,rgba(255,190,90,.22))!important;
+}
+#sp35AuthModal.sp-login-gate .modal-head h3{color:var(--sp-login-color,#e8b95e)!important;font:700 25px Georgia,serif!important}
+#sp35AuthModal.sp-login-gate .modal-head .close{display:none!important}
+#sp35AuthModal.sp-login-gate .sp35-tabs{display:flex!important;gap:8px!important}
+#sp35AuthModal.sp-login-gate .sp35-tabs button{flex:1!important;min-height:42px!important}
+#sp35AuthModal.sp-login-gate #sp35LoginForm,
+#sp35AuthModal.sp-login-gate #sp35RegisterForm{color:#f3f5fa!important}
+#sp35AuthModal.sp-login-gate input,
+#sp35AuthModal.sp-login-gate select{max-width:100%!important;box-sizing:border-box!important}
+#sp35AuthModal.sp-login-gate .sp-login-brand{
+ text-align:center;font:700 13px Georgia,serif;letter-spacing:.24em;
+ color:var(--sp-login-color,#e8b95e);margin:0 0 12px;
+}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage{
+ position:relative;flex:0 1 330px;width:min(330px,38vw);height:430px;
+ display:flex;align-items:center;justify-content:center;min-width:0;
+}
+#sp35AuthModal.sp-login-gate .sp-login-lamp{
+ position:relative;width:230px;height:360px;filter:drop-shadow(0 18px 22px #0009)
+}
+#sp35AuthModal.sp-login-gate .sp-login-shade{
+ position:absolute;top:24px;left:18px;width:194px;height:122px;border-radius:100px 100px 28px 28px/100px 100px 24px 24px;
+ background:linear-gradient(115deg,#eaf9f9 0%,var(--sp-login-color,#e8b95e) 42%,#354d61 100%);
+ box-shadow:inset 12px 8px 18px #ffffff88,inset -16px -12px 22px #0008,0 0 42px var(--sp-login-glow,rgba(255,190,90,.35));
+}
+#sp35AuthModal.sp-login-gate .sp-login-shade:after{
+ content:"";position:absolute;left:15px;right:15px;bottom:-6px;height:13px;border-radius:50%;
+ background:linear-gradient(#fff3d4,#74634a);box-shadow:0 0 25px var(--sp-login-glow,rgba(255,190,90,.4))
+}
+#sp35AuthModal.sp-login-gate .sp-login-stem{
+ position:absolute;top:137px;left:108px;width:12px;height:190px;border-radius:8px;
+ background:linear-gradient(90deg,#414955,#f2f5f7 38%,#727c89 70%,#202631);box-shadow:2px 4px 7px #000
+}
+#sp35AuthModal.sp-login-gate .sp-login-base{
+ position:absolute;bottom:14px;left:67px;width:110px;height:30px;border-radius:50%;
+ background:linear-gradient(#e8edf3,#6c7581 60%,#202630);box-shadow:0 8px 12px #000
+}
+#sp35AuthModal.sp-login-gate .sp-login-cord{
+ position:absolute;top:125px;left:207px;width:2px;height:115px;background:linear-gradient(#fff,#8d98a6);transform:rotate(-5deg);transform-origin:top
+}
+#sp35AuthModal.sp-login-gate .sp-login-pull{
+ position:absolute;top:230px;left:198px;width:18px;height:29px;border:1px solid #ffffff88;border-radius:9px;
+ background:linear-gradient(90deg,#72562d,#f5d48b,#79592e);cursor:pointer;box-shadow:0 0 14px var(--sp-login-glow,rgba(255,190,90,.4))
+}
+#sp35AuthModal.sp-login-gate .sp-login-hint{
+ position:absolute;bottom:0;left:0;right:0;text-align:center;color:#aeb9c9;
+ font:11px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase
+}
+@media(max-width:760px){
+ #sp35AuthModal.sp-login-gate{
+  flex-direction:column!important;justify-content:flex-start!important;gap:0!important;
+  padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))!important;
+ }
+ #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{
+  flex:0 0 188px!important;width:100%!important;height:188px!important;min-height:188px!important;
+  transform:none!important;margin:0!important;
+ }
+ #sp35AuthModal.sp-login-gate .sp-login-lamp{transform:scale(.48);transform-origin:center center}
+ #sp35AuthModal.sp-login-gate .sp-login-hint{display:none}
+ #sp35AuthModal.sp-login-gate>.modal-box{
+  flex:0 0 auto!important;width:100%!important;max-width:480px!important;
+  max-height:calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+  padding:18px!important;margin:0 auto!important;border-radius:20px!important;
+ }
+ #sp35AuthModal.sp-login-gate .sp-login-brand{margin-bottom:8px}
+}
 </style>
-<script id="shadab-lamp-auth-v1-runtime">
+<script id="sp-login-gate-fix-runtime">
 (function(){
  'use strict';
- const init=function(){
+ const colors=[
+  ['#e8b95e','rgba(255,190,90,.34)'],['#58bfd7','rgba(88,191,215,.34)'],
+  ['#dc78a8','rgba(220,120,168,.34)'],['#82c99a','rgba(130,201,154,.34)'],
+  ['#9998e8','rgba(153,152,232,.34)']
+ ];
+ function showLogin(modal){
+  if(!modal)return;
+  modal.classList.add('sp-login-gate','show');
+  const tabs=modal.querySelector('.sp35-tabs');
+  const login=modal.querySelector('#sp35LoginForm');
+  const register=modal.querySelector('#sp35RegisterForm');
+  const account=modal.querySelector('#sp35LoggedAccountPanel');
+  if(tabs)tabs.style.setProperty('display','flex','important');
+  if(login)login.style.setProperty('display','block','important');
+  if(register)register.style.setProperty('display','none','important');
+  if(account)account.classList.remove('show');
+  const title=modal.querySelector('#sp35AuthTitle');
+  if(title)title.textContent='Salesman Login';
+  const lt=modal.querySelector('#sp35LoginTab'),rt=modal.querySelector('#sp35RegisterTab');
+  if(lt)lt.classList.add('primary');if(rt)rt.classList.remove('primary');
+  document.documentElement.style.overflow='hidden';
+  document.body.style.overflow='hidden';
+ }
+ function setup(){
   const modal=document.getElementById('sp35AuthModal');
-  if(!modal||modal.dataset.lampReady==='1')return;
-  modal.dataset.lampReady='1';modal.classList.add('sp35-lamp-auth');
-  const box=modal.querySelector('.modal-box');if(!box)return;
-  const stage=document.createElement('section');stage.className='sp35-lamp-stage';
-  stage.setAttribute('aria-label','Interactive Shadab Pharmacy lamp');
-  stage.innerHTML='<div class="sp35-lamp"><div class="sp35-lamp-shade"></div><div class="sp35-lamp-neck"></div><div class="sp35-lamp-base"></div><div class="sp35-lamp-cord"></div><button type="button" class="sp35-lamp-pull" aria-label="Change lamp color" title="Pull to change color"></button></div><div class="sp35-lamp-caption">Pull the cord · Change the light</div>';
-  modal.insertBefore(stage,box);
-  const brand=document.createElement('div');brand.className='sp35-auth-brand';brand.textContent='SHADAB PHARMACY';
-  box.insertBefore(brand,box.firstChild);
-  const colors=[['#e8b95e','rgba(255,190,90,.34)'],['#5bb8d5','rgba(91,184,213,.34)'],['#dc75a5','rgba(220,117,165,.34)'],['#83c99a','rgba(131,201,154,.34)'],['#9b9de8','rgba(155,157,232,.34)']];
-  let ci=0;function change(){ci=(ci+1)%colors.length;modal.style.setProperty('--sp-lamp-color',colors[ci][0]);modal.style.setProperty('--sp-lamp-glow',colors[ci][1]);}
-  stage.querySelector('.sp35-lamp-pull').addEventListener('click',change);
-  modal.style.setProperty('--sp-lamp-color',colors[0][0]);modal.style.setProperty('--sp-lamp-glow',colors[0][1]);
-  /* Keep the existing Firebase login/register functions as the only authentication authority.
-     Show the existing login screen on a fresh unauthenticated app launch. */
-  const showLogin=()=>{
-   let hasSession=false;
-   try{const a=window.shadabRestCurrentSession?.();hasSession=!!a?.uid;}catch(e){}
-   try{if(!hasSession&&window.firebase?.auth?.().currentUser)hasSession=true;}catch(e){}
-   if(!hasSession){try{window.sp35OpenAuth?.('login');}catch(e){modal.classList.add('show');}}
-  };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(showLogin,900),{once:true});
-  else setTimeout(showLogin,900);
- };
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+  if(!modal)return false;
+  if(modal.dataset.spLoginGateReady!=='1'){
+   modal.dataset.spLoginGateReady='1';
+   const box=modal.querySelector(':scope > .modal-box');
+   if(box){
+    const brand=document.createElement('div');brand.className='sp-login-brand';brand.textContent='SHADAB PHARMACY';
+    box.insertBefore(brand,box.firstChild);
+    const stage=document.createElement('section');stage.className='sp-login-lamp-stage';stage.setAttribute('aria-label','Color changing lamp');
+    stage.innerHTML='<div class="sp-login-lamp"><div class="sp-login-shade"></div><div class="sp-login-stem"></div><div class="sp-login-base"></div><div class="sp-login-cord"></div><button type="button" class="sp-login-pull" aria-label="Change lamp color" title="Change lamp color"></button></div><div class="sp-login-hint">Pull the cord to change color</div>';
+    modal.insertBefore(stage,box);
+    let n=0;const pull=stage.querySelector('.sp-login-pull');
+    pull.addEventListener('click',function(){
+     n=(n+1)%colors.length;
+     modal.style.setProperty('--sp-login-color',colors[n][0]);
+     modal.style.setProperty('--sp-login-glow',colors[n][1]);
+    });
+    modal.style.setProperty('--sp-login-color',colors[0][0]);
+    modal.style.setProperty('--sp-login-glow',colors[0][1]);
+   }
+  }
+  showLogin(modal);
+  if(!window.__spLoginGateCloseWrapped){
+   window.__spLoginGateCloseWrapped=true;
+   const originalClose=window.sp35CloseAuth;
+   window.sp35CloseAuth=function(){
+    let authenticated=false;
+    try{authenticated=!!window.shadabRestCurrentSession?.()?.uid;}catch(e){}
+    try{if(!authenticated&&typeof auth==='function')authenticated=!!auth()?.currentUser;}catch(e){}
+    if(!authenticated){showLogin(document.getElementById('sp35AuthModal'));return;}
+    try{if(typeof originalClose==='function')originalClose();else modal.classList.remove('show');}catch(e){modal.classList.remove('show');}
+    document.body.style.overflow='';
+    document.documentElement.style.overflow='';
+   };
+  }
+  return true;
+ }
+ function boot(){
+  let tries=0;
+  const timer=setInterval(function(){
+   tries++;
+   if(setup()||tries>=30)clearInterval(timer);
+  },250);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+ else boot();
+ /* When the app's own account button is used, retain the native login/register forms. */
+ document.addEventListener('click',function(e){
+  if(e.target.closest?.('#sp35LoginTab')){const m=document.getElementById('sp35AuthModal');if(m){const r=m.querySelector('#sp35RegisterForm');if(r)r.style.display='none';const l=m.querySelector('#sp35LoginForm');if(l)l.style.display='block';}}
+  if(e.target.closest?.('#sp35RegisterTab')){const m=document.getElementById('sp35AuthModal');if(m){const l=m.querySelector('#sp35LoginForm');if(l)l.style.display='none';const r=m.querySelector('#sp35RegisterForm');if(r)r.style.display='block';}}
+ },true);
 })();
 </script>
-<!-- END SHADAB PHARMACY LAMP AUTH EXPERIENCE -->
+<!-- END SHADAB PHARMACY STARTUP LOGIN GATE -->
 
 </body>
 </html>
