@@ -23854,8 +23854,7 @@ async function clearCompletedDraftImages(rows){
  function normalizeCompanies(x){const src=Array.isArray(x)?x:DEFAULT_COMPANIES;return [...new Set(src.map(v=>String(v||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));}
  function normalizeProductNames(x){const seen=new Set(),out=[];for(const raw of (Array.isArray(x)?x:[])){const name=String(raw??'').replace(/\s+/g,' ').trim();const key=name.toLocaleLowerCase();if(name.length<2||name.length>140||seen.has(key))continue;seen.add(key);out.push(name)}return out;}
  function normalizeProductRateKey(value){return String(value??'').replace(/\s+/g,' ').trim().toLocaleLowerCase();}
- // DISPLAY ONLY: sorting is applied to copied arrays for screen/PDF presentation.
- // PDF database import, product matching, draft persistence and Firebase publication keep source order and original records/IDs.
+ // Display-only catalogue ordering: never mutates product records or their stored IDs.
  const catalogueCollator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
  function catalogueProductSortParts(value){
   const name=String(value??'').replace(/\s+/g,' ').trim();
@@ -24469,16 +24468,16 @@ async function loadManifest(){
    if(img){try{
     const fit=await toPdfImage(img);
     const drawW=imageBoxW*.6885,drawH=imageBoxH*.6885;
-    const drawX=imageBoxX+(imageBoxW-drawW)/2,drawY=Math.max(imageBoxY+.2,imageBoxY+(imageBoxH-drawH)/2-1.25); // Lift product artwork slightly within its image area.
+    const drawX=imageBoxX+(imageBoxW-drawW)/2,drawY=imageBoxY+(imageBoxH-drawH)/2;
     doc.addImage(fit.src,'JPEG',drawX,drawY,drawW,drawH,undefined,'FAST');
    }catch(e){console.warn('PDF product image omitted',p.id,e)}}else{
     doc.setFillColor(235,243,249);doc.roundedRect(imageBoxX+1,imageBoxY+1,imageBoxW-2,imageBoxH-2,1.2,1.2,'F');
     doc.setTextColor(104,128,148);doc.setFont('helvetica','normal');doc.setFontSize(5.8);doc.text('IMAGE NOT CACHED',x+cardW/2,imageBoxY+imageBoxH/2,{align:'center',maxWidth:imageBoxW-3});
    }
-   const nameY=y+cardH*.665,companyY=y+cardH*.735,rateY=y+cardH-3.7; // Reserve a clean company-name row above the price strip.
+   const nameY=y+cardH*.735,companyY=y+cardH*.805,rateY=y+cardH-4.0;
    doc.setTextColor(16,42,67);doc.setFont('helvetica','bold');doc.setFontSize(7.2);let name=String(p.name||'');while(name.length>3&&doc.getTextWidth(name)>cardW-5)name=name.slice(0,-2).trimEnd()+'…';doc.text(name,x+cardW/2,nameY,{align:'center',maxWidth:cardW-4});
    doc.setTextColor(91,119,145);doc.setFont('helvetica','normal');doc.setFontSize(6.3);let company=String(p.company||'');while(company.length>3&&doc.getTextWidth(company)>cardW-5)company=company.slice(0,-2).trimEnd()+'…';doc.text(company,x+cardW/2,companyY,{align:'center',maxWidth:cardW-4});
-   const gstA=Number(p.gstA)||0,gstB=Number(p.gstB)||0,gstRate=gstA+gstB,hasGst=(p.gstA!==null&&p.gstA!==undefined&&p.gstA!=='')||(p.gstB!==null&&p.gstB!==undefined&&p.gstB!==''),gstAmount=hasGst?Number(p.rate||0)*gstRate/100:0,mrp=Number(p.rate||0)+gstAmount;doc.setFillColor(0,133,119);doc.roundedRect(x+1.4,y+cardH-7.5,cardW-2.8,6.3,.9,.9,'F');doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);doc.setFontSize(4.8);if(hasGst){doc.text('R.P. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2})+' + '+gstRate+'%',x+cardW/2,y+cardH-5.75,{align:'center',maxWidth:cardW-4});doc.setFontSize(4.5);doc.text('GST Rs. '+gstAmount.toLocaleString('en-PK',{maximumFractionDigits:2})+' = MRP Rs. '+mrp.toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-3.15,{align:'center',maxWidth:cardW-4});}else{doc.setFontSize(5.2);doc.text('MRP Rs. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-3.65,{align:'center',maxWidth:cardW-4});}
+   const gstA=Number(p.gstA)||0,gstB=Number(p.gstB)||0,gstRate=gstA+gstB,hasGst=(p.gstA!==null&&p.gstA!==undefined&&p.gstA!=='')||(p.gstB!==null&&p.gstB!==undefined&&p.gstB!==''),gstAmount=hasGst?Number(p.rate||0)*gstRate/100:0,mrp=Number(p.rate||0)+gstAmount;doc.setFillColor(0,133,119);doc.roundedRect(x+1.4,y+cardH-8.2,cardW-2.8,6.9,.9,.9,'F');doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);doc.setFontSize(4.8);if(hasGst){doc.text('R.P. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2})+' + '+gstRate+'%',x+cardW/2,y+cardH-6.5,{align:'center',maxWidth:cardW-4});doc.setFontSize(4.5);doc.text('GST Rs. '+gstAmount.toLocaleString('en-PK',{maximumFractionDigits:2})+' = MRP Rs. '+mrp.toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-3.7,{align:'center',maxWidth:cardW-4});}else{doc.setFontSize(5.2);doc.text('MRP Rs. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-4.0,{align:'center',maxWidth:cardW-4});}
   }
   const blob=doc.output('blob');const safe=(selectedCompany==='__ALL__'?'All-Companies':selectedCompany).replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');const file=new File([blob],`Shadab-Pharmacy-${safe}-Catalogue.pdf`,{type:'application/pdf'});
   // PDF creation is asynchronous, so Web Share must happen from a fresh, explicit tap after preparation.
@@ -27707,6 +27706,77 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
   window.addEventListener('pageshow',sync);
 })();
 </script>
+
+
+<!-- SHADAB PHARMACY — LAMP AUTH EXPERIENCE (isolated from existing auth logic) -->
+<style id="shadab-lamp-auth-v1">
+#sp35AuthModal.sp35-lamp-auth{position:fixed!important;inset:0!important;z-index:100000!important;
+ background:radial-gradient(ellipse at 24% 50%,rgba(65,79,112,.30),transparent 42%),rgba(3,6,14,.96)!important;
+ display:none;align-items:center!important;justify-content:center!important;padding:24px!important;overflow:auto!important}
+#sp35AuthModal.sp35-lamp-auth.show{display:flex!important}
+#sp35AuthModal.sp35-lamp-auth .modal-box{position:relative!important;z-index:2!important;
+ width:min(470px,94vw)!important;max-width:470px!important;max-height:calc(100dvh - 40px)!important;
+ overflow:auto!important;margin:0!important;border:1px solid rgba(255,255,255,.16)!important;
+ border-radius:24px!important;background:linear-gradient(145deg,rgba(23,29,43,.97),rgba(8,12,22,.98))!important;
+ color:#f5f6fb!important;box-shadow:0 25px 90px rgba(0,0,0,.58),0 0 45px var(--sp-lamp-glow,rgba(255,190,90,.18))!important;
+ padding:26px!important;backdrop-filter:blur(22px)!important}
+#sp35AuthModal.sp35-lamp-auth .modal-head{border:0!important;margin-bottom:18px!important}
+#sp35AuthModal.sp35-lamp-auth .modal-head h3{font:700 27px Georgia,serif!important;letter-spacing:.02em!important;color:var(--sp-lamp-color,#f3bd61)!important}
+#sp35AuthModal.sp35-lamp-auth .field label,#sp35AuthModal.sp35-lamp-auth label{color:#d8deeb!important}
+#sp35AuthModal.sp35-lamp-auth input,#sp35AuthModal.sp35-lamp-auth select{background:rgba(255,255,255,.075)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:12px!important;min-height:44px}
+#sp35AuthModal.sp35-lamp-auth input::placeholder{color:#aeb8c8}
+#sp35AuthModal.sp35-lamp-auth .sp35-btn{background:rgba(255,255,255,.07)!important;color:#e8edf7!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:12px!important}
+#sp35AuthModal.sp35-lamp-auth .sp35-btn.primary,#sp35AuthModal.sp35-lamp-auth .btn.primary{background:var(--sp-lamp-color,#d7a64f)!important;color:#111827!important;border:0!important;font-weight:800!important}
+#sp35AuthModal.sp35-lamp-auth .btn.secondary{background:rgba(255,255,255,.08)!important;color:#eef2fa!important}
+#sp35AuthModal.sp35-lamp-auth .sp35-lamp-stage{position:relative;z-index:1;width:min(380px,34vw);height:490px;display:flex;align-items:center;justify-content:center;flex:none}
+#sp35AuthModal.sp35-lamp-auth .sp35-lamp-stage:before{content:"";position:absolute;width:270px;height:70px;bottom:48px;border-radius:50%;background:radial-gradient(ellipse, var(--sp-lamp-glow,rgba(255,190,90,.4)),transparent 70%);filter:blur(14px)}
+#sp35AuthModal.sp35-lamp-auth .sp35-lamp{position:relative;width:230px;height:390px;filter:drop-shadow(0 20px 28px rgba(0,0,0,.55))}
+#sp35AuthModal.sp35-lamp-auth .sp35-lamp-shade{position:absolute;top:34px;left:22px;width:190px;height:118px;border-radius:95px 95px 28px 28px/95px 95px 25px 25px;
+ background:linear-gradient(115deg,#f7f1df 0%,var(--sp-lamp-color,#e8b95e) 32%,#8b6734 75%,#30291f 100%);
+ box-shadow:inset 12px 8px 18px rgba(255,255,255,.45),inset -15px -12px 22px rgba(0,0,0,.48),0 0 45px var(--sp-lamp-glow,rgba(255,190,90,.35));transform:perspective(300px) rotateX(-5deg)}
+#sp35AuthModal.sp35-lamp-auth .sp35-lamp-shade:after{content:"";position:absolute;left:15px;right:15px;bottom:-7px;height:14px;border-radius:50%;background:linear-gradient(#fff4d5,#5d472a);box-shadow:0 0 28px var(--sp-lamp-glow,rgba(255,190,90,.5))}
+#sp35AuthModal.sp35-lamp-auth .sp35-lamp-neck{position:absolute;top:146px;left:110px;width:12px;height:185px;border-radius:9px;background:linear-gradient(90deg,#454b55,#e5e8ec 35%,#737b85 65%,#252a32);transform:rotate(-2deg);box-shadow:2px 3px 8px #000}
+#sp35AuthModal.sp35-lamp-auth .sp35-lamp-base{position:absolute;bottom:24px;left:65px;width:112px;height:32px;border-radius:50%;background:linear-gradient(180deg,#e7e9ec,#555d69 55%,#171b22);box-shadow:0 9px 14px #000}
+#sp35AuthModal.sp35-lamp-auth .sp35-lamp-cord{position:absolute;top:130px;left:207px;width:2px;height:115px;background:linear-gradient(#eee,#7b818a);transform:rotate(-5deg);transform-origin:top}
+#sp35AuthModal.sp35-lamp-auth .sp35-lamp-pull{position:absolute;top:236px;left:198px;width:19px;height:32px;border-radius:10px 10px 8px 8px;border:1px solid rgba(255,255,255,.6);background:linear-gradient(90deg,#6d5330,#f2d08a,#75552c);cursor:pointer;box-shadow:0 0 15px var(--sp-lamp-glow,rgba(255,190,90,.4))}
+#sp35AuthModal.sp35-lamp-auth .sp35-lamp-caption{position:absolute;bottom:0;left:0;right:0;text-align:center;color:#b8c1d1;font:12px/1.5 Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase}
+#sp35AuthModal.sp35-lamp-auth .sp35-auth-brand{font:700 14px Georgia,serif;letter-spacing:.28em;color:var(--sp-lamp-color,#e8b95e);text-align:center;margin:0 0 18px}
+@media(max-width:900px){#sp35AuthModal.sp35-lamp-auth{gap:0;padding:14px!important}#sp35AuthModal.sp35-lamp-auth .sp35-lamp-stage{width:100%;height:210px;flex:none;transform:scale(.52);margin:-40px 0 -28px}#sp35AuthModal.sp35-lamp-auth .modal-box{width:min(480px,96vw)!important;padding:20px!important;max-height:calc(100dvh - 16px)!important}#sp35AuthModal.sp35-lamp-auth .sp35-lamp-caption{display:none}}
+@media(min-width:901px){#sp35AuthModal.sp35-lamp-auth{gap:clamp(10px,3vw,54px)}}
+</style>
+<script id="shadab-lamp-auth-v1-runtime">
+(function(){
+ 'use strict';
+ const init=function(){
+  const modal=document.getElementById('sp35AuthModal');
+  if(!modal||modal.dataset.lampReady==='1')return;
+  modal.dataset.lampReady='1';modal.classList.add('sp35-lamp-auth');
+  const box=modal.querySelector('.modal-box');if(!box)return;
+  const stage=document.createElement('section');stage.className='sp35-lamp-stage';
+  stage.setAttribute('aria-label','Interactive Shadab Pharmacy lamp');
+  stage.innerHTML='<div class="sp35-lamp"><div class="sp35-lamp-shade"></div><div class="sp35-lamp-neck"></div><div class="sp35-lamp-base"></div><div class="sp35-lamp-cord"></div><button type="button" class="sp35-lamp-pull" aria-label="Change lamp color" title="Pull to change color"></button></div><div class="sp35-lamp-caption">Pull the cord · Change the light</div>';
+  modal.insertBefore(stage,box);
+  const brand=document.createElement('div');brand.className='sp35-auth-brand';brand.textContent='SHADAB PHARMACY';
+  box.insertBefore(brand,box.firstChild);
+  const colors=[['#e8b95e','rgba(255,190,90,.34)'],['#5bb8d5','rgba(91,184,213,.34)'],['#dc75a5','rgba(220,117,165,.34)'],['#83c99a','rgba(131,201,154,.34)'],['#9b9de8','rgba(155,157,232,.34)']];
+  let ci=0;function change(){ci=(ci+1)%colors.length;modal.style.setProperty('--sp-lamp-color',colors[ci][0]);modal.style.setProperty('--sp-lamp-glow',colors[ci][1]);}
+  stage.querySelector('.sp35-lamp-pull').addEventListener('click',change);
+  modal.style.setProperty('--sp-lamp-color',colors[0][0]);modal.style.setProperty('--sp-lamp-glow',colors[0][1]);
+  /* Keep the existing Firebase login/register functions as the only authentication authority.
+     Show the existing login screen on a fresh unauthenticated app launch. */
+  const showLogin=()=>{
+   let hasSession=false;
+   try{const a=window.shadabRestCurrentSession?.();hasSession=!!a?.uid;}catch(e){}
+   try{if(!hasSession&&window.firebase?.auth?.().currentUser)hasSession=true;}catch(e){}
+   if(!hasSession){try{window.sp35OpenAuth?.('login');}catch(e){modal.classList.add('show');}}
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(showLogin,900),{once:true});
+  else setTimeout(showLogin,900);
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+<!-- END SHADAB PHARMACY LAMP AUTH EXPERIENCE -->
 
 </body>
 </html>
