@@ -28035,5 +28035,99 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
 </script>
 <!-- END MASTER EMAIL ROUTING -->
 
+
+<!-- SHADAB PHARMACY — FINAL INTERACTION / MASTER MODAL RESTORE -->
+<style id="sp-lamp-drag-close-admin-restore">
+/* Keep a visible exit on the startup authentication screen. */
+#sp35AuthModal.sp-login-gate .modal-head .close{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ position:relative!important;visibility:visible!important;opacity:1!important;
+ width:38px!important;height:38px!important;min-width:38px!important;
+ color:#fff!important;background:rgba(255,255,255,.14)!important;
+ border:1px solid rgba(255,255,255,.32)!important;border-radius:50%!important;
+ font-size:25px!important;line-height:1!important;z-index:5!important;
+}
+#sp35AuthModal.sp-login-gate .sp-login-pull{
+ touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;
+ cursor:grab!important;z-index:4!important;
+}
+#sp35AuthModal.sp-login-gate .sp-login-pull:active{cursor:grabbing!important}
+/* Restore the original compact Master Login card. The Master Dashboard remains full-screen. */
+#adminModal{
+ align-items:center!important;justify-content:center!important;
+ padding:18px!important;box-sizing:border-box!important;
+}
+#adminModal>#adminLoginBox{
+ position:relative!important;inset:auto!important;
+ width:min(560px,calc(100vw - 32px))!important;max-width:560px!important;
+ height:auto!important;max-height:calc(100dvh - 36px)!important;
+ margin:auto!important;border-radius:25px!important;
+ padding:22px!important;overflow:auto!important;
+ display:block!important;
+ background:#f7f7f9!important;color:#173447!important;
+ box-shadow:0 30px 80px rgba(0,0,0,.25)!important;
+}
+#adminModal>#adminLoginBox .modal-head{display:flex!important;align-items:center!important;justify-content:space-between!important}
+#adminModal>#adminLoginBox .modal-head .close{display:flex!important;align-items:center!important;justify-content:center!important}
+#adminModal>#adminLoginBox .field input{
+ width:100%!important;box-sizing:border-box!important;min-height:48px!important;
+ background:#fff!important;color:#173447!important;-webkit-text-fill-color:#173447!important;
+}
+@media(max-width:600px){
+ #adminModal{padding:16px!important}
+ #adminModal>#adminLoginBox{width:100%!important;max-height:calc(100dvh - 32px)!important;padding:20px!important}
+}
+</style>
+<script id="sp-lamp-drag-close-admin-restore-runtime">
+(function(){
+ 'use strict';
+ function bind(){
+  const modal=document.getElementById('sp35AuthModal');
+  const pull=modal?.querySelector('.sp-login-pull');
+  if(pull&&pull.dataset.dragPullBound!=='1'){
+   pull.dataset.dragPullBound='1';
+   let startY=0,dragged=false,changed=false,pointer=null;
+   const colors=[
+    ['#e8b95e','rgba(255,190,90,.34)'],['#58bfd7','rgba(88,191,215,.34)'],
+    ['#dc78a8','rgba(220,120,168,.34)'],['#82c99a','rgba(130,201,154,.34)'],
+    ['#9998e8','rgba(153,152,232,.34)']
+   ];
+   let index=0;
+   function next(){
+    index=(index+1)%colors.length;
+    modal.style.setProperty('--sp-login-color',colors[index][0]);
+    modal.style.setProperty('--sp-login-glow',colors[index][1]);
+    modal.querySelectorAll('.modal-box,.sp35-tabs button,#sp35LoginForm button,#sp35RegisterForm button').forEach(el=>{
+     el.style.setProperty('--sp-login-color',colors[index][0]);
+     el.style.setProperty('--sp-login-glow',colors[index][1]);
+    });
+   }
+   pull.addEventListener('pointerdown',e=>{
+    pointer=e.pointerId;startY=e.clientY;dragged=false;changed=false;
+    try{pull.setPointerCapture(pointer)}catch(_){}
+    e.preventDefault();
+   });
+   pull.addEventListener('pointermove',e=>{
+    if(pointer!==e.pointerId||changed)return;
+    if(e.clientY-startY>=24){dragged=true;changed=true;next();}
+   });
+   const finish=e=>{if(pointer!==null&&(e.pointerId===undefined||e.pointerId===pointer)){pointer=null;}};
+   pull.addEventListener('pointerup',finish);
+   pull.addEventListener('pointercancel',finish);
+   pull.addEventListener('click',e=>{
+    /* Keyboard activation remains accessible; pointer tap alone does not recolor. */
+    if(e.detail===0&&!changed)next();
+    e.preventDefault();
+   });
+  }
+  const close=modal?.querySelector('.modal-head .close');
+  if(close){close.style.setProperty('display','flex','important');close.style.setProperty('visibility','visible','important');close.style.setProperty('opacity','1','important');}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
+ setTimeout(bind,500);
+})();
+</script>
+<!-- END FINAL INTERACTION / MASTER MODAL RESTORE -->
+
 </body>
 </html>
