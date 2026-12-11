@@ -27835,6 +27835,10 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
      n=(n+1)%colors.length;
      modal.style.setProperty('--sp-login-color',colors[n][0]);
      modal.style.setProperty('--sp-login-glow',colors[n][1]);
+     modal.querySelectorAll('.modal-box,.sp35-tabs button,#sp35LoginForm button,#sp35RegisterForm button').forEach(el=>{
+      el.style.setProperty('--sp-login-color',colors[n][0]);
+      el.style.setProperty('--sp-login-glow',colors[n][1]);
+     });
     });
     modal.style.setProperty('--sp-login-color',colors[0][0]);
     modal.style.setProperty('--sp-login-glow',colors[0][1]);
@@ -27873,6 +27877,97 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
 })();
 </script>
 <!-- END SHADAB PHARMACY STARTUP LOGIN GATE -->
+
+
+<!-- SHADAB PHARMACY — LOGIN CONTRAST + COLOR SYNC + PASSWORD VISIBILITY -->
+<style id="sp-login-polish-v2">
+#sp35AuthModal.sp-login-gate{
+ --sp-login-color:#e8b95e;--sp-login-glow:rgba(255,190,90,.34);
+}
+#sp35AuthModal.sp-login-gate .sp35-tabs button,
+#sp35AuthModal.sp-login-gate #sp35LoginForm button,
+#sp35AuthModal.sp-login-gate #sp35RegisterForm button,
+#sp35AuthModal.sp-login-gate .sp-login-extra-action{
+ color:#f4f8ff!important;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--sp-login-color) 30%,#10263a),#102033)!important;
+ border:1px solid color-mix(in srgb,var(--sp-login-color) 65%,#42617c)!important;
+ box-shadow:0 0 16px var(--sp-login-glow),inset 0 1px rgba(255,255,255,.14)!important;
+ text-shadow:0 1px 2px #000!important;
+}
+#sp35AuthModal.sp-login-gate .sp35-tabs button.primary,
+#sp35AuthModal.sp-login-gate #sp35LoginForm button.btn.primary,
+#sp35AuthModal.sp-login-gate #sp35RegisterForm button.btn.primary{
+ color:#081522!important;
+ background:linear-gradient(135deg,var(--sp-login-color),color-mix(in srgb,var(--sp-login-color) 65%,#ffffff))!important;
+ border-color:var(--sp-login-color)!important;text-shadow:none!important;
+}
+#sp35AuthModal.sp-login-gate .sp35-tabs button:not(.primary){color:#fff!important}
+#sp35AuthModal.sp-login-gate input,
+#sp35AuthModal.sp-login-gate select{
+ color:#172536!important;background:#f4f7e7!important;
+ caret-color:#142b42!important;-webkit-text-fill-color:#172536!important;
+}
+#sp35AuthModal.sp-login-gate input::placeholder{color:#607080!important;opacity:1!important}
+#sp35AuthModal.sp-login-gate label{color:#dce8f3!important}
+#sp35AuthModal.sp-login-gate .sp-login-brand,
+#sp35AuthModal.sp-login-gate .modal-head h3{color:var(--sp-login-color)!important}
+#sp35AuthModal.sp-login-gate .sp-login-extra-action{
+ display:block;width:100%;min-height:48px;border-radius:14px;margin-top:10px;
+ font-weight:800;cursor:pointer;
+}
+#sp35AuthModal.sp-login-gate .sp-login-password-wrap{position:relative;display:block}
+#sp35AuthModal.sp-login-gate .sp-login-password-wrap input{padding-right:66px!important}
+#sp35AuthModal.sp-login-gate .sp-login-password-eye{
+ position:absolute;right:8px;top:50%;transform:translateY(-50%);
+ border:1px solid #8b9eae!important;border-radius:9px!important;
+ padding:7px 9px!important;min-width:48px!important;background:#e1eaf1!important;
+ color:#102337!important;font-size:12px!important;font-weight:800!important;
+}
+@media(max-width:760px){
+ #sp35AuthModal.sp-login-gate>.modal-box{overflow-x:hidden!important}
+ #sp35AuthModal.sp-login-gate .sp35-tabs button{min-width:0!important;white-space:nowrap!important}
+}
+</style>
+<script id="sp-login-polish-v2-runtime">
+(function(){
+ 'use strict';
+ function polish(){
+  const m=document.getElementById('sp35AuthModal');if(!m||m.dataset.spPolishV2==='1')return;
+  m.dataset.spPolishV2='1';
+  const registerTab=m.querySelector('#sp35RegisterTab');
+  if(registerTab){
+   registerTab.style.setProperty('color','#ffffff','important');
+   registerTab.style.setProperty('background','linear-gradient(135deg,#24475d,#14283b)','important');
+  }
+  /* Ensure every secondary action has readable contrast; retain original handlers. */
+  m.querySelectorAll('#sp35LoginForm button,#sp35RegisterForm button,.sp35-tabs button').forEach(b=>{
+   b.style.setProperty('color',b.classList.contains('primary')?'#081522':'#f4f8ff','important');
+   if(!b.classList.contains('primary'))b.style.setProperty('background','linear-gradient(135deg,#24475d,#14283b)','important');
+  });
+  /* Native password field remains unchanged; add an accessible show/hide control. */
+  const pass=m.querySelector('#sp35LoginPassword');
+  if(pass&&!pass.parentElement.classList.contains('sp-login-password-wrap')){
+   const wrap=document.createElement('span');wrap.className='sp-login-password-wrap';
+   pass.parentNode.insertBefore(wrap,pass);wrap.appendChild(pass);
+   const eye=document.createElement('button');eye.type='button';eye.className='sp-login-password-eye';eye.textContent='Show';
+   eye.setAttribute('aria-label','Show password');
+   eye.addEventListener('click',()=>{const visible=pass.type==='text';pass.type=visible?'password':'text';eye.textContent=visible?'Show':'Hide';eye.setAttribute('aria-label',visible?'Show password':'Hide password');});
+   wrap.appendChild(eye);
+  }
+  /* Add a reliable password visibility control to registration as well. */
+  const regPass=m.querySelector('#sp35RegPassword');
+  if(regPass&&!regPass.parentElement.classList.contains('sp-login-password-wrap')){
+   const wrap=document.createElement('span');wrap.className='sp-login-password-wrap';
+   regPass.parentNode.insertBefore(wrap,regPass);wrap.appendChild(regPass);
+   const eye=document.createElement('button');eye.type='button';eye.className='sp-login-password-eye';eye.textContent='Show';
+   eye.addEventListener('click',()=>{const visible=regPass.type==='text';regPass.type=visible?'password':'text';eye.textContent=visible?'Show':'Hide';});
+   wrap.appendChild(eye);
+  }
+ }
+ function boot(){let n=0;const t=setInterval(()=>{n++;polish();if(document.getElementById('sp35AuthModal')?.dataset.spPolishV2==='1'||n>30)clearInterval(t)},250)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+})();
+</script>
 
 </body>
 </html>
