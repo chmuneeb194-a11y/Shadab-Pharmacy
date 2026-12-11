@@ -27969,5 +27969,71 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
 })();
 </script>
 
+
+<!-- SHADAB PHARMACY — MASTER EMAIL ROUTING; SALESMAN AUTH UNCHANGED -->
+<script id="sp-master-email-router-v2">
+(function(){
+ 'use strict';
+ const MASTER_EMAIL='master@shadabpharmacy.com';
+ function bindMasterHint(){
+  const email=document.getElementById('sp35LoginEmail');
+  const title=document.getElementById('sp35AuthTitle');
+  if(!email||email.dataset.masterHintBound==='1')return;
+  email.dataset.masterHintBound='1';
+  const update=()=>{
+   if(!title)return;
+   const isMaster=String(email.value||'').trim().toLowerCase()===MASTER_EMAIL;
+   title.textContent=isMaster?'Master Login':'Salesman Login';
+  };
+  email.addEventListener('input',update);
+  email.addEventListener('change',update);
+  update();
+ }
+ function install(){
+  bindMasterHint();
+  const current=window.sp35Login;
+  if(typeof current!=='function'||current.__spMasterEmailRouterV2)return false;
+  const routed=async function(){
+   const email=String(document.getElementById('sp35LoginEmail')?.value||'').trim().toLowerCase();
+   const pass=String(document.getElementById('sp35LoginPassword')?.value||'');
+   if(email!==MASTER_EMAIL)return current.apply(this,arguments);
+   if(!pass){try{window.toast35?.('Master password is required')}catch(e){}return false}
+   const masterUser=document.getElementById('adminUsername');
+   const masterPass=document.getElementById('adminPassword');
+   if(typeof window.openAdmin!=='function'||typeof window.adminLogin!=='function'||!masterUser||!masterPass){
+    try{window.toast35?.('Master Login is not ready. Please reload the app.')}catch(e){}
+    return false;
+   }
+   /* Route only the reserved Master email to the existing Master login.
+      Existing Master username/password check and Firebase REST sign-in remain authoritative. */
+   window.openAdmin();
+   masterUser.value='master';
+   masterPass.value=pass;
+   const ok=await window.adminLogin();
+   if(ok===true){
+    try{window.sp35CloseAuth?.()}catch(e){}
+    try{window.sp35UpdateHeaderLoginButton?.('Master')}catch(e){}
+    return true;
+   }
+   return false;
+  };
+  routed.__spMasterEmailRouterV2=true;
+  routed.__previousSalesmanLogin=current;
+  window.sp35Login=routed;
+  return true;
+ }
+ function boot(){
+  let n=0;
+  const timer=setInterval(()=>{
+   n++;
+   if(install()||n>=80)clearInterval(timer);
+  },200);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+ else boot();
+})();
+</script>
+<!-- END MASTER EMAIL ROUTING -->
+
 </body>
 </html>
