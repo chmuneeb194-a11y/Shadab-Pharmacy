@@ -27968,77 +27968,9 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 </script>
-
-
-<!-- SHADAB PHARMACY — MASTER EMAIL ROUTING; SALESMAN AUTH UNCHANGED -->
-<script id="sp-master-email-router-v2">
-(function(){
- 'use strict';
- const MASTER_EMAIL='master@shadabpharmacy.com';
- function bindMasterHint(){
-  const email=document.getElementById('sp35LoginEmail');
-  const title=document.getElementById('sp35AuthTitle');
-  if(!email||email.dataset.masterHintBound==='1')return;
-  email.dataset.masterHintBound='1';
-  const update=()=>{
-   if(!title)return;
-   const isMaster=String(email.value||'').trim().toLowerCase()===MASTER_EMAIL;
-   title.textContent=isMaster?'Master Login':'Salesman Login';
-  };
-  email.addEventListener('input',update);
-  email.addEventListener('change',update);
-  update();
- }
- function install(){
-  bindMasterHint();
-  const current=window.sp35Login;
-  if(typeof current!=='function'||current.__spMasterEmailRouterV2)return false;
-  const routed=async function(){
-   const email=String(document.getElementById('sp35LoginEmail')?.value||'').trim().toLowerCase();
-   const pass=String(document.getElementById('sp35LoginPassword')?.value||'');
-   if(email!==MASTER_EMAIL)return current.apply(this,arguments);
-   if(!pass){try{window.toast35?.('Master password is required')}catch(e){}return false}
-   const masterUser=document.getElementById('adminUsername');
-   const masterPass=document.getElementById('adminPassword');
-   if(typeof window.openAdmin!=='function'||typeof window.adminLogin!=='function'||!masterUser||!masterPass){
-    try{window.toast35?.('Master Login is not ready. Please reload the app.')}catch(e){}
-    return false;
-   }
-   /* Route only the reserved Master email to the existing Master login.
-      Existing Master username/password check and Firebase REST sign-in remain authoritative. */
-   window.openAdmin();
-   masterUser.value='master';
-   masterPass.value=pass;
-   const ok=await window.adminLogin();
-   if(ok===true){
-    try{window.sp35CloseAuth?.()}catch(e){}
-    try{window.sp35UpdateHeaderLoginButton?.('Master')}catch(e){}
-    return true;
-   }
-   return false;
-  };
-  routed.__spMasterEmailRouterV2=true;
-  routed.__previousSalesmanLogin=current;
-  window.sp35Login=routed;
-  return true;
- }
- function boot(){
-  let n=0;
-  const timer=setInterval(()=>{
-   n++;
-   if(install()||n>=80)clearInterval(timer);
-  },200);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
- else boot();
-})();
-</script>
-<!-- END MASTER EMAIL ROUTING -->
-
-
 <!-- SHADAB PHARMACY — FINAL INTERACTION / MASTER MODAL RESTORE -->
 <style id="sp-lamp-drag-close-admin-restore">
-/* Keep a visible exit on the startup authentication screen. */
+/* Only the startup salesman auth modal is styled here. Do not touch original Master Control UI. */
 #sp35AuthModal.sp-login-gate .modal-head .close{
  display:flex!important;align-items:center!important;justify-content:center!important;
  position:relative!important;visibility:visible!important;opacity:1!important;
@@ -28049,33 +27981,40 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
 }
 #sp35AuthModal.sp-login-gate .sp-login-pull{
  touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;
- cursor:grab!important;z-index:4!important;
+ cursor:grab!important;z-index:4!important;transition:transform .12s ease-out!important;
 }
 #sp35AuthModal.sp-login-gate .sp-login-pull:active{cursor:grabbing!important}
-/* Restore the original compact Master Login card. The Master Dashboard remains full-screen. */
-#adminModal{
- align-items:center!important;justify-content:center!important;
- padding:18px!important;box-sizing:border-box!important;
+#sp35AuthModal.sp-login-gate .sp-login-cord{
+ transform-origin:top center!important;transition:transform .16s ease-out!important;
 }
-#adminModal>#adminLoginBox{
- position:relative!important;inset:auto!important;
- width:min(560px,calc(100vw - 32px))!important;max-width:560px!important;
- height:auto!important;max-height:calc(100dvh - 36px)!important;
- margin:auto!important;border-radius:25px!important;
- padding:22px!important;overflow:auto!important;
- display:block!important;
- background:#f7f7f9!important;color:#173447!important;
- box-shadow:0 30px 80px rgba(0,0,0,.25)!important;
+#sp35AuthModal.sp-login-gate .sp-login-pull.sp-pulling{
+ transform:translateY(var(--sp-cord-pull,0px))!important;
 }
-#adminModal>#adminLoginBox .modal-head{display:flex!important;align-items:center!important;justify-content:space-between!important}
-#adminModal>#adminLoginBox .modal-head .close{display:flex!important;align-items:center!important;justify-content:center!important}
-#adminModal>#adminLoginBox .field input{
- width:100%!important;box-sizing:border-box!important;min-height:48px!important;
- background:#fff!important;color:#173447!important;-webkit-text-fill-color:#173447!important;
+#sp35AuthModal.sp-login-gate .sp-login-cord.sp-pulling{
+ transform:translateY(var(--sp-cord-pull,0px)) rotate(3deg)!important;
 }
-@media(max-width:600px){
- #adminModal{padding:16px!important}
- #adminModal>#adminLoginBox{width:100%!important;max-height:calc(100dvh - 32px)!important;padding:20px!important}
+#sp35AuthModal.sp-login-gate .sp-login-pull.sp-snap{
+ animation:spCordSnap .38s cubic-bezier(.2,.8,.25,1);
+}
+#sp35AuthModal.sp-login-gate .sp-login-cord.sp-snap{
+ animation:spCordSwing .48s ease-out;
+}
+@keyframes spCordSnap{
+ 0%{transform:translateY(0)}
+ 35%{transform:translateY(16px) scaleY(1.08)}
+ 65%{transform:translateY(-4px)}
+ 100%{transform:translateY(0)}
+}
+@keyframes spCordSwing{
+ 0%{transform:rotate(0)}
+ 25%{transform:rotate(9deg)}
+ 55%{transform:rotate(-6deg)}
+ 78%{transform:rotate(3deg)}
+ 100%{transform:rotate(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ #sp35AuthModal.sp-login-gate .sp-login-pull,
+ #sp35AuthModal.sp-login-gate .sp-login-cord{animation:none!important;transition:none!important}
 }
 </style>
 <script id="sp-lamp-drag-close-admin-restore-runtime">
@@ -28084,16 +28023,23 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
  function bind(){
   const modal=document.getElementById('sp35AuthModal');
   const pull=modal?.querySelector('.sp-login-pull');
-  if(pull&&pull.dataset.dragPullBound!=='1'){
+  const cord=modal?.querySelector('.sp-login-cord');
+  if(pull&&cord&&pull.dataset.dragPullBound!=='1'){
    pull.dataset.dragPullBound='1';
-   let startY=0,dragged=false,changed=false,pointer=null;
    const colors=[
     ['#e8b95e','rgba(255,190,90,.34)'],['#58bfd7','rgba(88,191,215,.34)'],
     ['#dc78a8','rgba(220,120,168,.34)'],['#82c99a','rgba(130,201,154,.34)'],
     ['#9998e8','rgba(153,152,232,.34)']
    ];
-   let index=0;
-   function next(){
+   let index=0,startY=0,pointer=null,maxPull=0;
+   const setPull=y=>{
+    const amount=Math.max(0,Math.min(74,y));
+    pull.style.setProperty('--sp-cord-pull',amount+'px');
+    cord.style.setProperty('--sp-cord-pull',amount+'px');
+    pull.classList.toggle('sp-pulling',amount>0);
+    cord.classList.toggle('sp-pulling',amount>0);
+   };
+   const changeColor=()=>{
     index=(index+1)%colors.length;
     modal.style.setProperty('--sp-login-color',colors[index][0]);
     modal.style.setProperty('--sp-login-glow',colors[index][1]);
@@ -28101,27 +28047,45 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
      el.style.setProperty('--sp-login-color',colors[index][0]);
      el.style.setProperty('--sp-login-glow',colors[index][1]);
     });
-   }
+   };
+   const snap=()=>{
+    pull.classList.remove('sp-snap');cord.classList.remove('sp-snap');
+    void pull.offsetWidth;
+    pull.classList.add('sp-snap');cord.classList.add('sp-snap');
+    setTimeout(()=>{pull.classList.remove('sp-snap');cord.classList.remove('sp-snap')},520);
+   };
    pull.addEventListener('pointerdown',e=>{
-    pointer=e.pointerId;startY=e.clientY;dragged=false;changed=false;
+    pointer=e.pointerId;startY=e.clientY;maxPull=0;
     try{pull.setPointerCapture(pointer)}catch(_){}
     e.preventDefault();
    });
    pull.addEventListener('pointermove',e=>{
-    if(pointer!==e.pointerId||changed)return;
-    if(e.clientY-startY>=24){dragged=true;changed=true;next();}
-   });
-   const finish=e=>{if(pointer!==null&&(e.pointerId===undefined||e.pointerId===pointer)){pointer=null;}};
-   pull.addEventListener('pointerup',finish);
-   pull.addEventListener('pointercancel',finish);
-   pull.addEventListener('click',e=>{
-    /* Keyboard activation remains accessible; pointer tap alone does not recolor. */
-    if(e.detail===0&&!changed)next();
+    if(pointer!==e.pointerId)return;
+    const dy=Math.max(0,e.clientY-startY);
+    maxPull=Math.max(maxPull,dy);
+    setPull(dy);
     e.preventDefault();
    });
+   const end=e=>{
+    if(pointer===null||(e.pointerId!==undefined&&e.pointerId!==pointer))return;
+    const didPull=maxPull>=28;
+    pointer=null;
+    pull.classList.remove('sp-pulling');cord.classList.remove('sp-pulling');
+    pull.style.removeProperty('--sp-cord-pull');cord.style.removeProperty('--sp-cord-pull');
+    if(didPull)changeColor();
+    snap();
+   };
+   pull.addEventListener('pointerup',end);
+   pull.addEventListener('pointercancel',end);
+   /* Keyboard users can activate the pull tab with Enter/Space. A tap does not change color. */
+   pull.addEventListener('click',e=>{if(e.detail===0){changeColor();snap()}e.preventDefault()});
   }
   const close=modal?.querySelector('.modal-head .close');
-  if(close){close.style.setProperty('display','flex','important');close.style.setProperty('visibility','visible','important');close.style.setProperty('opacity','1','important');}
+  if(close){
+   close.style.setProperty('display','flex','important');
+   close.style.setProperty('visibility','visible','important');
+   close.style.setProperty('opacity','1','important');
+  }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
  setTimeout(bind,500);
