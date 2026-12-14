@@ -41,7 +41,7 @@ function closeShadabMenu(){const p=document.getElementById("shadabMenuPanel");if
 document.addEventListener("click",e=>{const w=document.getElementById("shadabHamburger"),p=document.getElementById("shadabMenuPanel");if(p&&w&&!w.contains(e.target))closeShadabMenu();});
 function menuGo(target){closeShadabMenu();if(target==="admin")return openAdmin();if(target==="customer")return openCustomerModal();if(target==="expenses")return openSalesmanExpenses();if(target==="summaryDetail")return openSummaryDetail();if(target==="territory")return openTerritoryManager(document.getElementById("area")?.value||"Sahiwal");if(target==="uploadTerritory")return openUploadTerritoryModal();if(target==="database")return openStoreDatabase();if(target==="records")return document.getElementById("records")?.scrollIntoView({behavior:"smooth",block:"start"});if(target==="pdf")return downloadPDFForDate(document.getElementById("filterDate")?.value||todayISO());if(target==="print")return printDateReport(document.getElementById("filterDate")?.value||todayISO());if(target==="analytics")return openAnalytics();if(target==="theme")return toggleTheme();}
 /* ===== END: HAMBURGER MENU FUNCTIONS ===== */
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",async()=>{try{await navigator.serviceWorker.register("./sw.js",{scope:"./"});}catch(e){console.warn("Offline shell registration failed",e)}});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",async()=>{try{await navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"});}catch(e){console.warn("Offline shell registration failed",e)}});
 </script>
 <style>
 /* ===== START: GLOBAL STYLES ===== */
