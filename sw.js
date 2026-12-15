@@ -1,11 +1,11 @@
 /* Shadab Pharmacy Service Worker v6 - verified mobile app-shell update. */
 'use strict';
 
-const CACHE_VERSION = 'shadab-shell-v8-20261215';
+const CACHE_VERSION = 'shadab-shell-v11-20261215';
 const SHELL_CACHE = CACHE_VERSION;
 const APP_SHELL_URL = new URL('./index.html', self.registration.scope).href;
 const ROOT_URL = new URL('./', self.registration.scope).href;
-const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261215-r7', self.registration.scope).href;
+const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261215-r11', self.registration.scope).href;
 const OPTIONAL_SHELL_URLS = [
   new URL('./manifest.webmanifest', self.registration.scope).href,
   new URL('./icon-192.png', self.registration.scope).href,
@@ -38,7 +38,7 @@ self.addEventListener('install', event => {
     const type = response.headers.get('content-type') || '';
     if (type && !/text\/html|application\/xhtml\+xml/i.test(type)) throw new Error('App-shell response was not HTML.');
     const body = await response.clone().text();
-    if (!body || body.length < 100000 || !/SHADAB PHARMACY/i.test(body) || !/2026-12-15-catalogue-watermark-sort-v8/.test(body)) {
+    if (!body || body.length < 100000 || !/SHADAB PHARMACY/i.test(body) || !/2026-12-15-catalogue-unified-renderer-v11/.test(body)) {
       throw new Error('New app shell did not pass its build-integrity check; previous worker stays active.');
     }
     const shell = new Response(body, { status: 200, headers: { 'Content-Type': type || 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -72,21 +72,28 @@ self.addEventListener('fetch', event => {
   const navigation = request.mode === 'navigate';
   const key = navigation ? APP_SHELL_URL : request;
   const refresh = (async () => {
-    const response = await fetchWithTimeout(request, 6000);
+    const response = await fetchWithTimeout(request, navigation ? 12000 : 6000);
     if (response && response.ok) {
       const cache = await caches.open(SHELL_CACHE);
       await cache.put(key, response.clone());
     }
     return response;
   })().catch(() => null);
-  event.waitUntil(refresh);
   event.respondWith((async () => {
     const cache = await caches.open(SHELL_CACHE);
-    let cached = await cache.match(navigation ? APP_SHELL_URL : request);
-    if (!cached && navigation) cached = await cache.match(ROOT_URL);
-    if (cached) return cached;
-    const fresh = await refresh;
-    if (fresh && fresh.ok) return fresh;
+    // Network-first for app navigation prevents iPhone/Android PWA from repeatedly
+    // opening an old cached HTML shell after a successful deployment.
+    if (navigation) {
+      const fresh = await refresh;
+      if (fresh && fresh.ok) return fresh;
+      const cached = await cache.match(APP_SHELL_URL) || await cache.match(ROOT_URL);
+      if (cached) return cached;
+    } else {
+      const cached = await cache.match(request);
+      if (cached) { event.waitUntil(refresh); return cached; }
+      const fresh = await refresh;
+      if (fresh && fresh.ok) return fresh;
+    }
     if (navigation) {
       const oldKeys = (await caches.keys()).filter(k => k.startsWith('shadab-shell-') && k !== SHELL_CACHE).reverse();
       for (const oldKey of oldKeys) {
