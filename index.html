@@ -23870,7 +23870,7 @@ async function clearCompletedDraftImages(rows){
 }
  const normalize=x=>Array.isArray(x)?x.filter(p=>p&&p.id&&p.name).map(p=>({...p,id:String(p.id),name:String(p.name||''),company:String(p.company||''),rate:Number(p.rate)||0,imageDocId:String(p.imageDocId||''),updatedAt:String(p.updatedAt||''),archived:!!p.archived})):[];
  function normalizeCompanies(x){const src=Array.isArray(x)?x:DEFAULT_COMPANIES;return [...new Set(src.map(v=>String(v||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));}
- function normalizeProductNames(x){const seen=new Set(),out=[];for(const raw of (Array.isArray(x)?x:[])){const name=String(raw??'').replace(/\s+/g,' ').trim();const key=name.toLocaleLowerCase();if(name.length<2||name.length>140||seen.has(key))continue;seen.add(key);out.push(name)}return out;}
+ function normalizeProductNames(x){const seen=new Set(),out=[];for(const raw of (Array.isArray(x)?x:[])){const name=String(raw??'').replace(/\s+/g,' ').trim();const key=name.toLocaleLowerCase();if(name.length<2||name.length>140||seen.has(key))continue;seen.add(key);out.push(name)}return out.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));}
  function normalizeProductRateKey(value){return String(value??'').replace(/\s+/g,' ').trim().toLocaleLowerCase();}
  // Display-only catalogue ordering: never mutates product records or their stored IDs.
  const catalogueCollator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
@@ -24448,30 +24448,27 @@ async function loadManifest(){
   // Match the approved V8 PDF: pale background, inset navy header, round SP logo, WhatsApp icon/contact, 4x6 cards.
   const pageW=210,pageH=297,margin=10.58,cols=4,rows=6,gapX=1.76,gapY=1.76;
   const cardW=(pageW-2*margin-gapX*(cols-1))/cols;
-  const gridTop=52.8,gridBottom=8.8,cardH=(pageH-gridTop-gridBottom-gapY*(rows-1))/rows;
+  const gridTop=42.5,gridBottom=8.8,cardH=(pageH-gridTop-gridBottom-gapY*(rows-1))/rows;
   const selectedLabel=selectedCompany==='__ALL__'?'ALL COMPANIES':selectedCompany;
   let pageIndex=0;
   function header(){
    doc.setFillColor(243,247,251);doc.rect(0,0,pageW,pageH,'F');
-   // Full-bleed 3D navy header: page-edge width, rounded at all four corners, no side inset.
-   // Layered shadow, teal rim, dark base and top highlight create depth without changing PDF content.
-   doc.setFillColor(1,12,23);doc.roundedRect(0,1.8,pageW,36.2,6,6,'F');
-   doc.setFillColor(0,93,111);doc.roundedRect(0,0,pageW,36,6,6,'F');
-   doc.setFillColor(6,27,43);doc.roundedRect(0,0,pageW,34.8,6,6,'F');
-   doc.setFillColor(12,49,69);doc.roundedRect(1.0,1.0,pageW-2.0,14.5,5,5,'F');
-   doc.setFillColor(6,27,43);doc.roundedRect(1.0,10.5,pageW-2.0,23.3,5,5,'F');
-   // Fine lower rim and subtle top gloss give the header a polished raised/glass effect.
-   doc.setDrawColor(79,218,208);doc.setLineWidth(0.45);doc.line(8,34.1,pageW-8,34.1);
-   doc.setDrawColor(127,187,210);doc.setLineWidth(0.28);doc.line(10,1.4,pageW-10,1.4);
-   // Approved round SP logo and official WhatsApp asset remain unchanged.
-   try{doc.addImage(SP_CATALOGUE_V8_LOGO_DATA,'PNG',margin+2.2,6.0,22,22,undefined,'FAST')}catch(e){console.warn('V8 SP catalogue logo could not be added',e)}
-   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(14.2);doc.text('SHADAB PHARMACY',margin+27.2,14.7);
-   doc.setFontSize(8.7);doc.setFont('helvetica','normal');doc.setTextColor(200,216,231);doc.text('Product Catalogue',margin+27.2,20.2);
-   doc.setFontSize(6.5);doc.text('175 Umer Block Shadab Town Sahiwal',margin+27.2,26.4);
-   try{doc.addImage(WA_ICON_DATA,'PNG',pageW-margin-10.3,5.8,9.0,9.0,undefined,'FAST')}catch(e){console.warn('WhatsApp icon could not be added to catalogue PDF',e)}
-   doc.setTextColor(238,246,255);doc.setFont('helvetica','bold');doc.setFontSize(6.8);doc.text('Contact: 0300 6901869',pageW-margin-1.0,26.5,{align:'right'});
-   doc.setTextColor(18,48,75);doc.setFont('helvetica','bold');doc.setFontSize(8.4);doc.text('PRODUCT CATALOGUE',margin+1.2,49.3);
-   doc.setFont('helvetica','normal');doc.setTextColor(95,119,143);doc.setFontSize(7.1);doc.text(selectedLabel+'  ·  '+chosen.length+' PRODUCTS',pageW-margin-1.0,49.3,{align:'right'});doc.setTextColor(20,40,60);
+   // Compact full-width premium header: height reduced by 30%, width remains full page.
+   doc.setFillColor(1,12,23);doc.roundedRect(0,1.25,pageW,24.1,5,5,'F');
+   doc.setFillColor(0,93,111);doc.roundedRect(0,0,pageW,24.0,5,5,'F');
+   doc.setFillColor(6,27,43);doc.roundedRect(0,0,pageW,23.4,5,5,'F');
+   doc.setFillColor(12,49,69);doc.roundedRect(1.0,.7,pageW-2.0,9.5,4,4,'F');
+   doc.setFillColor(6,27,43);doc.roundedRect(1.0,7.0,pageW-2.0,15.9,4,4,'F');
+   doc.setDrawColor(79,218,208);doc.setLineWidth(0.4);doc.line(8,22.8,pageW-8,22.8);
+   doc.setDrawColor(127,187,210);doc.setLineWidth(0.25);doc.line(10,1.0,pageW-10,1.0);
+   try{doc.addImage(SP_CATALOGUE_V8_LOGO_DATA,'PNG',margin+2.0,3.3,15.4,15.4,undefined,'FAST')}catch(e){console.warn('V8 SP catalogue logo could not be added',e)}
+   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(12.0);doc.text('SHADAB PHARMACY',margin+21.0,10.2);
+   doc.setFontSize(7.4);doc.setFont('helvetica','normal');doc.setTextColor(200,216,231);doc.text('Product Catalogue',margin+21.0,14.8);
+   doc.setFontSize(5.7);doc.text('175 Umer Block Shadab Town Sahiwal',margin+21.0,19.2);
+   try{doc.addImage(WA_ICON_DATA,'PNG',pageW-margin-8.5,3.2,7.2,7.2,undefined,'FAST')}catch(e){console.warn('WhatsApp icon could not be added to catalogue PDF',e)}
+   doc.setTextColor(238,246,255);doc.setFont('helvetica','bold');doc.setFontSize(6.2);doc.text('Contact: 0300 6901869',pageW-margin-1.0,19.2,{align:'right'});
+   doc.setTextColor(18,48,75);doc.setFont('helvetica','bold');doc.setFontSize(8.0);doc.text('PRODUCT CATALOGUE',margin+1.2,37.7);
+   doc.setFont('helvetica','normal');doc.setTextColor(95,119,143);doc.setFontSize(6.8);doc.text(selectedLabel+'  ·  '+chosen.length+' PRODUCTS',pageW-margin-1.0,37.7,{align:'right'});doc.setTextColor(20,40,60);
   }
   function addPage(){if(pageIndex>0)doc.addPage();header();pageIndex++;}
   async function toPdfImage(src){return await new Promise(resolve=>{const im=new Image();im.onload=()=>{try{const ow=im.naturalWidth||im.width,oh=im.naturalHeight||im.height;const scale=Math.min(1,560/Math.max(ow,oh));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(ow*scale));cv.height=Math.max(1,Math.round(oh*scale));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);resolve({src:cv.toDataURL('image/jpeg',.80),w:cv.width,h:cv.height});}catch(e){resolve({src,w:1,h:1});}};im.onerror=()=>resolve({src,w:1,h:1});im.src=src;});}
@@ -24481,18 +24478,26 @@ async function loadManifest(){
    const p=chosen[i],inPage=i%(cols*rows),r=Math.floor(inPage/cols),col=inPage%cols;
    const x=margin+col*(cardW+gapX),y=gridTop+r*(cardH+gapY);
    doc.setDrawColor(185,204,222);doc.setLineWidth(.25);doc.setFillColor(255,255,255);doc.roundedRect(x,y,cardW,cardH,1.7,1.7,'FD');
-   const imageBoxX=x+1.1,imageBoxY=y+1.1,imageBoxW=cardW-2.2,imageBoxH=cardH*.71-1.8;
+   const imageBoxX=x+1.1,imageBoxY=y+1.1,imageBoxW=cardW-2.2,imageBoxH=cardH*.65-1.8;
    const img=cachedImages.get(p.id)||'';
    if(img){try{
     const fit=await toPdfImage(img);
-    const drawW=imageBoxW*.6885,drawH=imageBoxH*.6885;
-    const drawX=imageBoxX+(imageBoxW-drawW)/2,drawY=imageBoxY+(imageBoxH-drawH)/2;
+    // Preserve the source image aspect ratio. Reserve a small corner strip for the SP brand mark.
+    const maxW=imageBoxW*.90,maxH=Math.max(1,imageBoxH-5.4);
+    const scale=Math.min(maxW/fit.w,maxH/fit.h);
+    const drawW=fit.w*scale,drawH=fit.h*scale;
+    const drawX=imageBoxX+(imageBoxW-drawW)/2,drawY=imageBoxY+(maxH-drawH)/2;
     doc.addImage(fit.src,'JPEG',drawX,drawY,drawW,drawH,undefined,'FAST');
+    // Brand mark sits in the reserved image-box corner, not over the product pixels.
+    const wmW=9.0,wmH=5.1,wmX=imageBoxX+imageBoxW-wmW-.25,wmY=imageBoxY+imageBoxH-wmH-.15;
+    doc.setFillColor(255,255,255);doc.setDrawColor(213,226,237);doc.setLineWidth(.12);doc.roundedRect(wmX,wmY,wmW,wmH,.65,.65,'FD');
+    try{doc.addImage(SP_CATALOGUE_V8_LOGO_DATA,'PNG',wmX+.35,wmY+.25,3.35,3.35,undefined,'FAST')}catch(e){console.warn('Product watermark logo could not be added',e)}
+    doc.setFont('helvetica','bold');doc.setFontSize(2.45);doc.setTextColor(18,48,75);doc.text('SHADAB PHARMACY',wmX+4.0,wmY+3.0,{maxWidth:4.75});
    }catch(e){console.warn('PDF product image omitted',p.id,e)}}else{
     doc.setFillColor(235,243,249);doc.roundedRect(imageBoxX+1,imageBoxY+1,imageBoxW-2,imageBoxH-2,1.2,1.2,'F');
     doc.setTextColor(104,128,148);doc.setFont('helvetica','normal');doc.setFontSize(5.8);doc.text('IMAGE NOT CACHED',x+cardW/2,imageBoxY+imageBoxH/2,{align:'center',maxWidth:imageBoxW-3});
    }
-   const nameY=y+cardH*.735,companyY=y+cardH*.805,rateY=y+cardH-4.0;
+   const nameY=y+cardH*.675,companyY=y+cardH*.735,rateY=y+cardH-4.0;
    doc.setTextColor(16,42,67);doc.setFont('helvetica','bold');doc.setFontSize(7.2);let name=String(p.name||'');while(name.length>3&&doc.getTextWidth(name)>cardW-5)name=name.slice(0,-2).trimEnd()+'…';doc.text(name,x+cardW/2,nameY,{align:'center',maxWidth:cardW-4});
    doc.setTextColor(91,119,145);doc.setFont('helvetica','normal');doc.setFontSize(6.3);let company=String(p.company||'');while(company.length>3&&doc.getTextWidth(company)>cardW-5)company=company.slice(0,-2).trimEnd()+'…';doc.text(company,x+cardW/2,companyY,{align:'center',maxWidth:cardW-4});
    const gstA=Number(p.gstA)||0,gstB=Number(p.gstB)||0,gstRate=gstA+gstB,hasGst=(p.gstA!==null&&p.gstA!==undefined&&p.gstA!=='')||(p.gstB!==null&&p.gstB!==undefined&&p.gstB!==''),gstAmount=hasGst?Number(p.rate||0)*gstRate/100:0,mrp=Number(p.rate||0)+gstAmount;doc.setFillColor(0,133,119);doc.roundedRect(x+1.4,y+cardH-8.2,cardW-2.8,6.9,.9,.9,'F');doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);doc.setFontSize(4.8);if(hasGst){doc.text('R.P. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2})+' + '+gstRate+'%',x+cardW/2,y+cardH-6.5,{align:'center',maxWidth:cardW-4});doc.setFontSize(4.5);doc.text('GST Rs. '+gstAmount.toLocaleString('en-PK',{maximumFractionDigits:2})+' = MRP Rs. '+mrp.toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-3.7,{align:'center',maxWidth:cardW-4});}else{doc.setFontSize(5.2);doc.text('MRP Rs. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-4.0,{align:'center',maxWidth:cardW-4});}
