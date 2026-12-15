@@ -1,0 +1,55 @@
+SHADAB PHARMACY — R17 FORENSIC LOGIN / TOUCH RECOVERY
+===================================================
+
+Source of truth
+---------------
+Built from the latest files uploaded in this conversation, using the prior
+r16 offline-first startup repair as the base. No older Shadab HTML baseline was used.
+
+Forensic findings
+-----------------
+1. The startup login gate was assigned z-index 2147483640, while other app
+   overlays in the same file reach 2147483649. The login gate was therefore
+   not guaranteed to be the topmost hit-test layer. A transparent/stale full-screen
+   layer could intercept taps even while the login remained visually visible.
+2. The login gate and its inner modal box used nested overflow scrolling with
+   -webkit-overflow-scrolling: touch, alongside touch-action overrides and a
+   pointer-events:none lamp stage with a separately interactive child. This is
+   unnecessarily complex for a credential gate and increases iOS hit-testing risk.
+3. The login form used method=post/action="#" despite authenticating through
+   Firebase JavaScript. The password field name was "current-password" instead
+   of the conventional "password" while autocomplete was current-password.
+4. Multiple scripts mutate the same login modal and wrap the password input.
+   Existing scripts were retained; the final r17 controller is scoped to the
+   login modal and does not intercept ordinary page interactions.
+5. The r15 service worker was Network-First for navigation and could wait up to
+   15 seconds before using the offline shell. R16's verified Cache-First shell
+   strategy is retained and versioned as r17.
+
+Changes in r17
+--------------
+- Login gate z-index raised above the previous app maximum (2147483649).
+- Restored native pointer/touch hit-testing on the gate, form, inputs and buttons.
+- Removed nested momentum-scrolling from the login gate and inner modal box.
+- Added a narrowly scoped trusted-touch fallback: it focuses a login field on
+  touchstart and replays a button click only if hit-testing shows another layer
+  intercepted the tap. It does not replay scrolling or clicks outside the gate.
+- Corrected password input name to "password" while preserving autocomplete
+  "current-password"; removed unnecessary POST/action="#" from the SPA form.
+- Retained Firebase Auth functions, Firebase Rules assumptions, offline data,
+  existing app UI, Master/Salesman flows and the 1-hour sync requirement.
+- Retained R16 verified Cache-First navigation and background shell refresh.
+
+Validation
+----------
+- HTML parsing and inline JavaScript syntax checks are performed on this package.
+- Service worker JavaScript syntax check is performed on this package.
+- No live deployment or physical iPhone test has been performed from this workspace.
+  The final device-level result must be confirmed after the files are deployed and
+  the PWA receives the new service worker.
+
+Deployment
+----------
+Replace index.html, sw.js and manifest.webmanifest together in the existing
+GitHub Pages app root. Do not change Firebase Rules or delete the Home Screen app.
+Open the web URL online once after deployment so the verified r17 shell can cache.
