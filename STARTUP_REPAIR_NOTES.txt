@@ -1,0 +1,62 @@
+SHADAB PHARMACY — STARTUP / OFFLINE-FIRST REPAIR r16
+====================================================
+
+Files
+-----
+index.html
+sw.js
+manifest.webmanifest
+
+What changed
+------------
+1. Service Worker navigation is now cache-first:
+   - If a verified app shell exists on the device, it is returned immediately.
+   - A newer shell is checked and fetched in the background.
+   - The refreshed shell is used on the next launch; the current page is not
+     replaced halfway through startup.
+   - On a first install with no cached shell, an internet connection is still
+     required once to create the offline shell.
+
+2. App-shell refresh is integrity-checked before replacing the cache:
+   - HTML content type
+   - minimum body length
+   - SHADAB PHARMACY marker
+   - exact r16 build marker
+
+3. iOS standalone launch cover:
+   - Removed the forced 1,200 ms dismissal.
+   - It now waits until the app frame, header and bottom navigation are in the
+     DOM, then waits two animation frames before fading away.
+   - It never waits for Firebase or an internet response.
+   - An 8-second safety release prevents a permanently stuck cover if a
+     browser lifecycle event fails.
+
+4. Build version advanced to r16 in the HTML marker, SW registration URL,
+   Service Worker cache/build marker, and manifest version.
+
+Important preserved behaviour
+-----------------------------
+- Firebase Rules were not changed.
+- Firebase REST/Auth/session code was not changed.
+- Existing 1-hour (3,600,000 ms) sync interval literals were not changed.
+- Manual sync implementation was not changed.
+- Salesman/Master login and existing UI markup/design were not changed.
+- Summary Scanner V41 payload remains embedded so it is still available
+  offline. The existing integration decodes the payload and creates its
+  iframe only when the Summary Scanner is opened; this lazy behaviour was
+  preserved rather than risking first-use offline availability.
+
+Validation completed
+--------------------
+- Service Worker JavaScript syntax check: passed.
+- 146 inline executable JavaScript blocks in index.html: syntax checks passed.
+- Existing 3,600,000 ms and 900,000 ms literals: counts unchanged.
+- Summary Scanner embedded payload: retained.
+- Only the targeted startup/build-marker edits were made to index.html.
+
+Not yet verified
+----------------
+This package has not yet been deployed or physically tested on an iPhone,
+Android device, or desktop browser. Those checks must be done after deployment.
+The cache-first behaviour requires the app to have been opened online once
+so a verified shell is present on that device.

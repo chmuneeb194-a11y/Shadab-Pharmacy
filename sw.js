@@ -1,12 +1,12 @@
-/* Shadab Pharmacy Service Worker — verified automatic PWA updates r15. */
+/* Shadab Pharmacy Service Worker — offline-first verified PWA updates r16. */
 'use strict';
 
-const CACHE_VERSION = 'shadab-shell-v15-20261216';
+const CACHE_VERSION = 'shadab-shell-v16-20261216';
 const SHELL_CACHE = CACHE_VERSION;
 const APP_SHELL_URL = new URL('./index.html', self.registration.scope).href;
 const ROOT_URL = new URL('./', self.registration.scope).href;
-const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261216-r15', self.registration.scope).href;
-const BUILD_MARKER = '2026-12-16-salesman-login-flow-r15';
+const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261216-r16', self.registration.scope).href;
+const BUILD_MARKER = '2026-12-16-salesman-login-flow-r16';
 const OPTIONAL_SHELL_URLS = [
   new URL('./manifest.webmanifest', self.registration.scope).href,
   new URL('./icon-192.png', self.registration.scope).href,
@@ -28,6 +28,37 @@ async function fetchWithTimeout(request, ms = 10000) {
   }
 }
 
+async function makeVerifiedShell(response) {
+  if (!response || !response.ok) return null;
+  const type = response.headers.get('content-type') || '';
+  if (type && !/text\/html|application\/xhtml\+xml/i.test(type)) return null;
+  const body = await response.clone().text();
+  if (!body || body.length < 100000 ||
+      !/SHADAB PHARMACY/i.test(body) ||
+      !body.includes(BUILD_MARKER)) return null;
+  return new Response(body, {
+    status: 200,
+    headers: {
+      'Content-Type': type || 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store'
+    }
+  });
+}
+
+async function fetchAndCacheShell(timeout = 15000) {
+  try {
+    const response = await fetchWithTimeout(APP_SHELL_FETCH_URL, timeout);
+    const shell = await makeVerifiedShell(response);
+    if (!shell) return null;
+    const cache = await caches.open(SHELL_CACHE);
+    await cache.put(APP_SHELL_URL, shell.clone());
+    await cache.put(ROOT_URL, shell.clone());
+    return shell;
+  } catch (_) {
+    return null;
+  }
+}
+
 async function cacheOptionalAssets(cache) {
   await Promise.all(OPTIONAL_SHELL_URLS.map(async url => {
     try {
@@ -41,29 +72,11 @@ async function cacheOptionalAssets(cache) {
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    const shell = await fetchAndCacheShell(20000);
+    if (!shell) {
+      throw new Error('Required app shell could not be fetched or verified; previous worker remains active.');
+    }
     const cache = await caches.open(SHELL_CACHE);
-    const response = await fetchWithTimeout(APP_SHELL_FETCH_URL, 20000);
-    if (!response || !response.ok) {
-      throw new Error('Required app shell could not be fetched; previous worker remains active.');
-    }
-    const type = response.headers.get('content-type') || '';
-    if (type && !/text\/html|application\/xhtml\+xml/i.test(type)) {
-      throw new Error('App-shell response was not HTML.');
-    }
-    const body = await response.clone().text();
-    if (!body || body.length < 100000 || !/SHADAB PHARMACY/i.test(body) || !body.includes(BUILD_MARKER)) {
-      throw new Error('New app shell failed its build-integrity check; previous worker remains active.');
-    }
-    // Never replace the active shell with an incomplete or error response.
-    const shell = new Response(body, {
-      status: 200,
-      headers: {
-        'Content-Type': type || 'text/html; charset=utf-8',
-        'Cache-Control': 'no-store'
-      }
-    });
-    await cache.put(APP_SHELL_URL, shell.clone());
-    await cache.put(ROOT_URL, shell.clone());
     await cacheOptionalAssets(cache);
     await self.skipWaiting();
   })());
@@ -95,27 +108,23 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin || url.pathname.endsWith('/sw.js')) return;
 
   const navigation = request.mode === 'navigate';
-  const cacheKey = navigation ? APP_SHELL_URL : request;
-  const refresh = fetchWithTimeout(request, navigation ? 15000 : 8000).then(async response => {
-    if (response && response.ok) {
+
+  if (navigation) {
+    /* Offline-first navigation:
+       - Existing shell is returned immediately, without waiting for internet.
+       - A verified newer shell is fetched and stored in the background.
+       - The refreshed shell is used on the next launch, avoiding mid-startup swaps. */
+    const backgroundRefresh = fetchAndCacheShell(15000);
+    event.waitUntil(backgroundRefresh.then(() => undefined));
+    event.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);
-      await cache.put(cacheKey, response.clone());
-    }
-    return response;
-  }).catch(() => null);
-
-  // Keep non-navigation refresh alive in the background while serving cached assets.
-  if (!navigation) event.waitUntil(refresh);
-
-  event.respondWith((async () => {
-    const cache = await caches.open(SHELL_CACHE);
-    if (navigation) {
-      // Network-first: a newly deployed app is used immediately when online.
-      const fresh = await refresh;
-      if (fresh && fresh.ok) return fresh;
       const cached = await cache.match(APP_SHELL_URL) || await cache.match(ROOT_URL);
       if (cached) return cached;
-      // Last-resort rollback: use a previously retained verified shell if present.
+
+      /* First visit has no local shell yet, so it must connect once. */
+      const fresh = await backgroundRefresh;
+      if (fresh) return fresh;
+
       const oldKeys = (await caches.keys())
         .filter(key => key.startsWith('shadab-shell-') && key !== SHELL_CACHE).reverse();
       for (const oldKey of oldKeys) {
@@ -127,13 +136,24 @@ self.addEventListener('fetch', event => {
         status: 503,
         headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
       });
-    }
+    })());
+    return;
+  }
 
-    const cached = await cache.match(request);
-    if (cached) {
-      // Return the cached resource instantly; the refresh was already scheduled above.
-      return cached;
+  /* Other same-origin GET assets remain cache-first with a background refresh. */
+  const refresh = fetchWithTimeout(request, 8000).then(async response => {
+    if (response && response.ok) {
+      const cache = await caches.open(SHELL_CACHE);
+      await cache.put(request, response.clone());
     }
+    return response;
+  }).catch(() => null);
+  event.waitUntil(refresh);
+
+  event.respondWith((async () => {
+    const cache = await caches.open(SHELL_CACHE);
+    const cached = await cache.match(request);
+    if (cached) return cached;
     const fresh = await refresh;
     if (fresh && fresh.ok) return fresh;
     return new Response('', { status: 504 });
