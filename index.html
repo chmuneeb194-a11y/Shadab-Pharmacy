@@ -26861,34 +26861,43 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 new MutationObserver(()=>{if($('sdBankName')&&!$('sdBankName').dataset.shadabManagerReady)ensureBankManager()}).observe(document.documentElement,{childList:true,subtree:true});
 
 /* Legacy reload-only pull-to-refresh handler removed. The single capture-phase refreshAndHydrate handler below is authoritative. */
-/* New Product entry should mount immediately when an authenticated REST session becomes available. */
+/* New Product entry: render the tile as soon as the dashboard container exists.
+   Do not wait for Firebase session hydration or catalogue API initialization to draw the icon. */
 function remountProductEntry(){
   try{
-    const session=window.shadabRestCurrentSession?.();
     const box=$('spContactsDashboardFinal');
-    const api=window.spNewProductCatalogue;
-    if(!session?.uid||!box||!api||typeof api.openCatalogueReadOnly!=='function')return;
+    if(!box)return;
     let tile=$('spNpSalesmanEntry');
     if(!tile){
-      tile=document.createElement('button');tile.type='button';tile.id='spNpSalesmanEntry';
-      tile.className='shared-doc-card';tile.setAttribute('aria-label','Open New Product Catalogue');
+      tile=document.createElement('button');
+      tile.type='button';tile.id='spNpSalesmanEntry';
+      tile.className='shared-doc-card';
+      tile.setAttribute('aria-label','Open New Product Catalogue');
       tile.innerHTML='<span aria-hidden="true" class="shared-doc-icon spnp-sales-3d-icon"><svg viewBox="0 0 64 64"><path fill="rgba(255,255,255,.94)" d="M18 8h22l8 8v39H18Z"/><path fill="rgba(58,105,205,.55)" d="M40 8v11h8Z"/><path d="M24 27h18M24 34h18M24 41h12" stroke="#1383df" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="45" r="12" fill="#07d9c4" stroke="rgba(255,255,255,.9)" stroke-width="2"/><path d="m39 45 4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="shared-doc-copy"><b>New Product</b><small>Product image · company · common rate</small></span><span class="shared-doc-arrow">›</span>';
-      tile.addEventListener('click',()=>api.openCatalogueReadOnly());
+      tile.addEventListener('click',()=>{
+        const session=window.shadabRestCurrentSession?.();
+        if(!session?.uid){if(typeof window.toast==='function')window.toast('Please sign in first to view the shared product catalogue.');return;}
+        const api=window.spNewProductCatalogue;
+        if(api&&typeof api.openCatalogueReadOnly==='function'){api.openCatalogueReadOnly();return;}
+        if(typeof window.toast==='function')window.toast('Product Catalogue is still initializing. Please try again in a moment.');
+      });
     }
     tile.style.gridColumn='1 / -1';tile.style.width='100%';tile.style.boxSizing='border-box';
     const customer=$('spCustomerContactsFieldCard');
     if(customer&&customer.parentNode!==box)box.appendChild(customer);
-    if(customer&&customer.parentNode===box){if(tile.parentNode!==box||tile.previousElementSibling!==customer)customer.insertAdjacentElement('afterend',tile)}
-    else if(tile.parentNode!==box)box.appendChild(tile);
-  }catch(e){}
+    if(customer&&customer.parentNode===box){
+      if(tile.parentNode!==box||tile.previousElementSibling!==customer)customer.insertAdjacentElement('afterend',tile);
+    }else if(tile.parentNode!==box)box.appendChild(tile);
+  }catch(e){console.warn('[Product Catalogue] dashboard tile mount deferred:',e);}
 }
-let tries=0;const entryTimer=setInterval(()=>{
-  tries++;remountProductEntry();
-  if($('spNpSalesmanEntry')||tries>=40)clearInterval(entryTimer);
-},250);
+remountProductEntry();
+/* Observe dashboard construction/re-render instead of stopping after a 10-second polling window. */
+const productEntryObserver=new MutationObserver(()=>{
+  if(!$('spNpSalesmanEntry')&&$('spContactsDashboardFinal'))remountProductEntry();
+});
+productEntryObserver.observe(document.documentElement,{childList:true,subtree:true});
 window.addEventListener('storage',remountProductEntry);
 window.addEventListener('online',remountProductEntry);
-
 /* Avoid accidental layout clipping of the signed-in account label on resize. */
 const resizeHeader=()=>{const b=$('sp35LoginButton');if(b){b.title=b.textContent.trim();b.setAttribute('aria-label',b.textContent.trim()||'Current account')}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',resizeHeader,{once:true});else resizeHeader();
