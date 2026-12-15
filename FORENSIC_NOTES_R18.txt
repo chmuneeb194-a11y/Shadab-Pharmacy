@@ -1,0 +1,31 @@
+SHADAB PHARMACY — LOGIN FORENSIC REPAIR R18
+Date: 2026-12-16
+
+Comparison basis:
+- index 14.html: user-provided 2026-12-14 reference build containing the lamp login.
+- index.html: latest 2026-12-15/16 working build supplied earlier in this conversation.
+- R17: assistant-prepared touch-recovery build (not deployed).
+
+Findings:
+1. The 14th file's login container is a DIV and its email/password fields are ordinary inputs.
+2. The later build changed #sp35LoginForm from DIV to FORM and added name attributes.
+3. The later build also appended the V12 iOS/Safari input repair block. That block:
+   - dynamically replaces the login DIV with a FORM,
+   - sets method=post and action=#,
+   - applies touch-action: pan-y and -webkit-overflow-scrolling: touch to nested login scroll containers,
+   - runs repair repeatedly at DOM ready, 250ms, 900ms, 1800ms and pageshow,
+   - adds a second submit handler and focusin mutation handler.
+4. These changes are a credible cause of the reported iPhone tap/focus/keyboard and repeated AutoFill behaviour. They are not proven as the only runtime cause without physical iPhone testing.
+
+R18 repair:
+- Preserves all unrelated newer app code from the latest build.
+- Restores only the login form container and input markup to the exact 14th-file structure.
+- Removes the V12 input/touch/AutoFill repair layer.
+- Preserves the lamp startup login gate, lamp appearance, lamp colour interaction, existing login/authentication functions and password visibility feature.
+- Uses the resilient cache-first service worker and bumps its cache identity to R18.
+- No Firebase rules, Firebase data, credentials, or business records changed.
+
+Validation:
+- Structural comparison and patch assertions passed.
+- JavaScript syntax checks for the service worker and newly added code are included in the package process; the full legacy monolithic HTML has not been fully browser-executed.
+- No physical iPhone test or GitHub deployment has been performed. Test on a staging URL/device before replacing the live build.
