@@ -1,11 +1,11 @@
 /* Shadab Pharmacy Service Worker v6 - verified mobile app-shell update. */
 'use strict';
 
-const CACHE_VERSION = 'shadab-shell-v11-20261215';
+const CACHE_VERSION = 'shadab-shell-v12-20261216';
 const SHELL_CACHE = CACHE_VERSION;
 const APP_SHELL_URL = new URL('./index.html', self.registration.scope).href;
 const ROOT_URL = new URL('./', self.registration.scope).href;
-const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261215-r11', self.registration.scope).href;
+const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261216-login-v12', self.registration.scope).href;
 const OPTIONAL_SHELL_URLS = [
   new URL('./manifest.webmanifest', self.registration.scope).href,
   new URL('./icon-192.png', self.registration.scope).href,

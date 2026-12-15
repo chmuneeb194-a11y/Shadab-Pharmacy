@@ -3539,6 +3539,72 @@ function printHTML(title,data){
 
 
 <!-- GST forensic v2: parser bounds, restored saved tax maps, tax-aware sync, and iOS launch/icon support. -->
+
+<!-- SHADAB PHARMACY — iOS/ANDROID LOGIN INPUT + SAFARI AUTOFILL REPAIR -->
+<style id="shadab-login-input-interaction-v12">
+#sp35AuthModal.sp-login-gate{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+#sp35AuthModal.sp-login-gate>.modal-box{position:relative!important;z-index:2!important;isolation:isolate!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage{pointer-events:none!important;z-index:1!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage .sp-login-pull{pointer-events:auto!important;touch-action:pan-y!important}
+#sp35AuthModal.sp-login-gate #sp35LoginForm,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .field,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .sp-login-password-wrap{position:relative!important;z-index:3!important;pointer-events:auto!important}
+#sp35AuthModal.sp-login-gate #sp35LoginEmail,
+#sp35AuthModal.sp-login-gate #sp35LoginPassword{
+ display:block!important;position:relative!important;z-index:4!important;width:100%!important;min-height:48px!important;
+ box-sizing:border-box!important;pointer-events:auto!important;touch-action:manipulation!important;
+ -webkit-user-select:text!important;user-select:text!important;-webkit-appearance:none!important;
+ opacity:1!important;visibility:visible!important;cursor:text!important;
+}
+@media(max-width:760px){
+ #sp35AuthModal.sp-login-gate{align-items:flex-start!important;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;padding: max(8px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom))!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 0 116px!important;width:100%!important;height:116px!important;min-height:116px!important;margin:0!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp{transform:scale(.31)!important;transform-origin:top center!important}
+ #sp35AuthModal.sp-login-gate>.modal-box{flex:0 0 auto!important;width:100%!important;max-width:480px!important;max-height:none!important;overflow:visible!important;margin:0 auto 12px!important}
+}
+</style>
+<script id="shadab-login-input-interaction-v12-runtime">
+(function(){
+ 'use strict';
+ function repair(){
+  const modal=document.getElementById('sp35AuthModal');
+  const form=document.getElementById('sp35LoginForm');
+  const email=document.getElementById('sp35LoginEmail');
+  const pass=document.getElementById('sp35LoginPassword');
+  if(!modal||!form||!email||!pass)return false;
+  // Preserve existing IDs and handlers while providing a real credential form to Safari.
+  if(form.tagName!=='FORM'){
+   const f=document.createElement('form');
+   f.id=form.id;f.className=form.className;f.style.cssText=form.style.cssText;
+   f.setAttribute('autocomplete','on');f.setAttribute('method','post');f.setAttribute('action','#');f.setAttribute('novalidate','');
+   while(form.firstChild)f.appendChild(form.firstChild);
+   form.replaceWith(f);
+  }
+  const live=document.getElementById('sp35LoginForm');
+  live.setAttribute('autocomplete','on');live.setAttribute('method','post');live.setAttribute('action','#');live.setAttribute('novalidate','');
+  const e=document.getElementById('sp35LoginEmail'),p=document.getElementById('sp35LoginPassword');
+  e.name='username';e.autocomplete='username';e.type='email';e.inputMode='email';e.autocapitalize='none';e.autocorrect='off';e.spellcheck=false;e.readOnly=false;e.disabled=false;e.tabIndex=0;
+  p.name='current-password';p.autocomplete='current-password';p.type='password';p.autocapitalize='none';p.autocorrect='off';p.readOnly=false;p.disabled=false;p.tabIndex=0;
+  [e,p].forEach(el=>{el.style.pointerEvents='auto';el.style.webkitUserSelect='text';el.style.userSelect='text';el.style.touchAction='manipulation';el.setAttribute('aria-disabled','false')});
+  live.querySelectorAll('button').forEach(b=>{if(!b.hasAttribute('type'))b.type='button'});
+  if(live.dataset.spV12Submit!=='1'){
+   live.dataset.spV12Submit='1';
+   live.addEventListener('submit',function(ev){ev.preventDefault();if(typeof window.sp35Login==='function')window.sp35Login();});
+  }
+  return true;
+ }
+ function boot(){repair();setTimeout(repair,250);setTimeout(repair,900);setTimeout(repair,1800)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ document.addEventListener('focusin',function(ev){
+  if(ev.target?.id==='sp35LoginEmail'||ev.target?.id==='sp35LoginPassword'){
+   ev.target.readOnly=false;ev.target.disabled=false;
+  }
+ },true);
+ window.addEventListener('pageshow',()=>setTimeout(repair,100));
+})();
+</script>
+<!-- END SHADAB PHARMACY LOGIN INPUT REPAIR -->
+
 </body>
 </html>`;
   let frame=null,done=false;
@@ -4434,6 +4500,72 @@ function printSmartDailyRoute(){const rows=smartRouteRows(smartRouteMode);if(!ro
 
 
 
+
+<!-- SHADAB PHARMACY — iOS/ANDROID LOGIN INPUT + SAFARI AUTOFILL REPAIR -->
+<style id="shadab-login-input-interaction-v12">
+#sp35AuthModal.sp-login-gate{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+#sp35AuthModal.sp-login-gate>.modal-box{position:relative!important;z-index:2!important;isolation:isolate!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage{pointer-events:none!important;z-index:1!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage .sp-login-pull{pointer-events:auto!important;touch-action:pan-y!important}
+#sp35AuthModal.sp-login-gate #sp35LoginForm,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .field,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .sp-login-password-wrap{position:relative!important;z-index:3!important;pointer-events:auto!important}
+#sp35AuthModal.sp-login-gate #sp35LoginEmail,
+#sp35AuthModal.sp-login-gate #sp35LoginPassword{
+ display:block!important;position:relative!important;z-index:4!important;width:100%!important;min-height:48px!important;
+ box-sizing:border-box!important;pointer-events:auto!important;touch-action:manipulation!important;
+ -webkit-user-select:text!important;user-select:text!important;-webkit-appearance:none!important;
+ opacity:1!important;visibility:visible!important;cursor:text!important;
+}
+@media(max-width:760px){
+ #sp35AuthModal.sp-login-gate{align-items:flex-start!important;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;padding: max(8px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom))!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 0 116px!important;width:100%!important;height:116px!important;min-height:116px!important;margin:0!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp{transform:scale(.31)!important;transform-origin:top center!important}
+ #sp35AuthModal.sp-login-gate>.modal-box{flex:0 0 auto!important;width:100%!important;max-width:480px!important;max-height:none!important;overflow:visible!important;margin:0 auto 12px!important}
+}
+</style>
+<script id="shadab-login-input-interaction-v12-runtime">
+(function(){
+ 'use strict';
+ function repair(){
+  const modal=document.getElementById('sp35AuthModal');
+  const form=document.getElementById('sp35LoginForm');
+  const email=document.getElementById('sp35LoginEmail');
+  const pass=document.getElementById('sp35LoginPassword');
+  if(!modal||!form||!email||!pass)return false;
+  // Preserve existing IDs and handlers while providing a real credential form to Safari.
+  if(form.tagName!=='FORM'){
+   const f=document.createElement('form');
+   f.id=form.id;f.className=form.className;f.style.cssText=form.style.cssText;
+   f.setAttribute('autocomplete','on');f.setAttribute('method','post');f.setAttribute('action','#');f.setAttribute('novalidate','');
+   while(form.firstChild)f.appendChild(form.firstChild);
+   form.replaceWith(f);
+  }
+  const live=document.getElementById('sp35LoginForm');
+  live.setAttribute('autocomplete','on');live.setAttribute('method','post');live.setAttribute('action','#');live.setAttribute('novalidate','');
+  const e=document.getElementById('sp35LoginEmail'),p=document.getElementById('sp35LoginPassword');
+  e.name='username';e.autocomplete='username';e.type='email';e.inputMode='email';e.autocapitalize='none';e.autocorrect='off';e.spellcheck=false;e.readOnly=false;e.disabled=false;e.tabIndex=0;
+  p.name='current-password';p.autocomplete='current-password';p.type='password';p.autocapitalize='none';p.autocorrect='off';p.readOnly=false;p.disabled=false;p.tabIndex=0;
+  [e,p].forEach(el=>{el.style.pointerEvents='auto';el.style.webkitUserSelect='text';el.style.userSelect='text';el.style.touchAction='manipulation';el.setAttribute('aria-disabled','false')});
+  live.querySelectorAll('button').forEach(b=>{if(!b.hasAttribute('type'))b.type='button'});
+  if(live.dataset.spV12Submit!=='1'){
+   live.dataset.spV12Submit='1';
+   live.addEventListener('submit',function(ev){ev.preventDefault();if(typeof window.sp35Login==='function')window.sp35Login();});
+  }
+  return true;
+ }
+ function boot(){repair();setTimeout(repair,250);setTimeout(repair,900);setTimeout(repair,1800)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ document.addEventListener('focusin',function(ev){
+  if(ev.target?.id==='sp35LoginEmail'||ev.target?.id==='sp35LoginPassword'){
+   ev.target.readOnly=false;ev.target.disabled=false;
+  }
+ },true);
+ window.addEventListener('pageshow',()=>setTimeout(repair,100));
+})();
+</script>
+<!-- END SHADAB PHARMACY LOGIN INPUT REPAIR -->
+
 </body>`);w.document.close();w.onload=()=>setTimeout(()=>w.print(),250)}
 let activeTaskNameKind="planned";
 function getTaskNameData(kind){
@@ -4584,7 +4716,73 @@ function printTaskList(kind){
  <div class="glass-head"><div class="logo-wrap">${logoSrc?`<img src="${logoSrc}" alt="SHADAB PHARMACY">`:''}</div><div class="meta"><h1>SHADAB PHARMACY</h1><p class="sub">${esc(data.title)} • ${formatDate(todayISO())}</p><p class="small">${document.getElementById('visitedBy')?.value?`Salesman: ${esc(document.getElementById('visitedBy').value)} • `:''}Planned stores report</p></div><div class="total"><b>TOTAL</b><strong>${rows.length}</strong></div></div>
  <table><thead><tr><th>#</th><th>Medical Store</th><th>Area</th><th>Territory</th><th>Status</th></tr></thead><tbody>${tr}</tbody></table>
  <div class="foot"><span>SHADAB PHARMACY</span><span>Generated: ${esc(nowText())}</span></div>
- </body></html>`);
+ 
+<!-- SHADAB PHARMACY — iOS/ANDROID LOGIN INPUT + SAFARI AUTOFILL REPAIR -->
+<style id="shadab-login-input-interaction-v12">
+#sp35AuthModal.sp-login-gate{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+#sp35AuthModal.sp-login-gate>.modal-box{position:relative!important;z-index:2!important;isolation:isolate!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage{pointer-events:none!important;z-index:1!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage .sp-login-pull{pointer-events:auto!important;touch-action:pan-y!important}
+#sp35AuthModal.sp-login-gate #sp35LoginForm,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .field,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .sp-login-password-wrap{position:relative!important;z-index:3!important;pointer-events:auto!important}
+#sp35AuthModal.sp-login-gate #sp35LoginEmail,
+#sp35AuthModal.sp-login-gate #sp35LoginPassword{
+ display:block!important;position:relative!important;z-index:4!important;width:100%!important;min-height:48px!important;
+ box-sizing:border-box!important;pointer-events:auto!important;touch-action:manipulation!important;
+ -webkit-user-select:text!important;user-select:text!important;-webkit-appearance:none!important;
+ opacity:1!important;visibility:visible!important;cursor:text!important;
+}
+@media(max-width:760px){
+ #sp35AuthModal.sp-login-gate{align-items:flex-start!important;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;padding: max(8px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom))!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 0 116px!important;width:100%!important;height:116px!important;min-height:116px!important;margin:0!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp{transform:scale(.31)!important;transform-origin:top center!important}
+ #sp35AuthModal.sp-login-gate>.modal-box{flex:0 0 auto!important;width:100%!important;max-width:480px!important;max-height:none!important;overflow:visible!important;margin:0 auto 12px!important}
+}
+</style>
+<script id="shadab-login-input-interaction-v12-runtime">
+(function(){
+ 'use strict';
+ function repair(){
+  const modal=document.getElementById('sp35AuthModal');
+  const form=document.getElementById('sp35LoginForm');
+  const email=document.getElementById('sp35LoginEmail');
+  const pass=document.getElementById('sp35LoginPassword');
+  if(!modal||!form||!email||!pass)return false;
+  // Preserve existing IDs and handlers while providing a real credential form to Safari.
+  if(form.tagName!=='FORM'){
+   const f=document.createElement('form');
+   f.id=form.id;f.className=form.className;f.style.cssText=form.style.cssText;
+   f.setAttribute('autocomplete','on');f.setAttribute('method','post');f.setAttribute('action','#');f.setAttribute('novalidate','');
+   while(form.firstChild)f.appendChild(form.firstChild);
+   form.replaceWith(f);
+  }
+  const live=document.getElementById('sp35LoginForm');
+  live.setAttribute('autocomplete','on');live.setAttribute('method','post');live.setAttribute('action','#');live.setAttribute('novalidate','');
+  const e=document.getElementById('sp35LoginEmail'),p=document.getElementById('sp35LoginPassword');
+  e.name='username';e.autocomplete='username';e.type='email';e.inputMode='email';e.autocapitalize='none';e.autocorrect='off';e.spellcheck=false;e.readOnly=false;e.disabled=false;e.tabIndex=0;
+  p.name='current-password';p.autocomplete='current-password';p.type='password';p.autocapitalize='none';p.autocorrect='off';p.readOnly=false;p.disabled=false;p.tabIndex=0;
+  [e,p].forEach(el=>{el.style.pointerEvents='auto';el.style.webkitUserSelect='text';el.style.userSelect='text';el.style.touchAction='manipulation';el.setAttribute('aria-disabled','false')});
+  live.querySelectorAll('button').forEach(b=>{if(!b.hasAttribute('type'))b.type='button'});
+  if(live.dataset.spV12Submit!=='1'){
+   live.dataset.spV12Submit='1';
+   live.addEventListener('submit',function(ev){ev.preventDefault();if(typeof window.sp35Login==='function')window.sp35Login();});
+  }
+  return true;
+ }
+ function boot(){repair();setTimeout(repair,250);setTimeout(repair,900);setTimeout(repair,1800)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ document.addEventListener('focusin',function(ev){
+  if(ev.target?.id==='sp35LoginEmail'||ev.target?.id==='sp35LoginPassword'){
+   ev.target.readOnly=false;ev.target.disabled=false;
+  }
+ },true);
+ window.addEventListener('pageshow',()=>setTimeout(repair,100));
+})();
+</script>
+<!-- END SHADAB PHARMACY LOGIN INPUT REPAIR -->
+
+</body></html>`);
  w.document.close();w.onload=()=>setTimeout(()=>w.print(),250)
 }
 
@@ -4728,7 +4926,7 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape")closeSectionModal();})
 @media(max-width:800px){.sp35-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sp35-kpis{grid-template-columns:repeat(2,1fr)}.sp35-form{grid-template-columns:1fr}}
 </style>
 <script defer="" crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<div class="modal" id="sp35AuthModal"><div class="modal-box"><div class="modal-head"><h3 id="sp35AuthTitle">Salesman Login</h3><button class="close" onclick="sp35CloseAuth()">×</button></div><div class="sp35-tabs"><button class="sp35-btn primary" id="sp35LoginTab" onclick="sp35ShowAuth('login')">Login</button><button class="sp35-btn" id="sp35RegisterTab" onclick="sp35ShowAuth('register')">Register</button></div><div id="sp35LoginForm"><div class="field"><label>Email</label><input autocomplete="username" id="sp35LoginEmail" type="email"/></div><div class="field"><label>Password</label><input autocomplete="current-password" id="sp35LoginPassword" type="password"/></div><label style="display:flex;align-items:center;gap:8px;margin:8px 0 12px;font-size:13px"><input id="sp35RememberMaster" style="width:auto" type="checkbox"/> Remember this as Master Salesman on this device</label><div class="actions"><button class="btn primary" onclick="sp35Login()">🔐 Login</button><button class="btn secondary" onclick="sp35Forgot()">Forgot Password?</button></div><button class="sp35-btn" onclick="sp35UseSavedMaster()" style="width:100%;margin-top:10px">⚡ Use Saved Master Salesman</button></div><div id="sp35RegisterForm" style="display:none"><div class="sp35-form"><div><label>Salesman Name</label><select id="sp35RegName"><option value="">Select your salesman name</option></select></div><div><label>Mobile</label><input id="sp35RegMobile" inputmode="tel"/></div><div class="full"><label>Email</label><input id="sp35RegEmail" type="email"/></div><div class="full"><label>Create Password</label><input id="sp35RegPassword" minlength="6" type="password"/></div></div><div class="actions"><button class="btn primary" onclick="sp35Register()">Create Salesman Account</button></div><small class="sp35-muted">Firebase Authentication stores the password securely; it is never written to Firestore.</small></div></div></div>
+<div class="modal" id="sp35AuthModal"><div class="modal-box"><div class="modal-head"><h3 id="sp35AuthTitle">Salesman Login</h3><button class="close" onclick="sp35CloseAuth()">×</button></div><div class="sp35-tabs"><button class="sp35-btn primary" id="sp35LoginTab" onclick="sp35ShowAuth('login')">Login</button><button class="sp35-btn" id="sp35RegisterTab" onclick="sp35ShowAuth('register')">Register</button></div><form id="sp35LoginForm" autocomplete="on" method="post" action="#" novalidate><div class="field"><label>Email</label><input autocomplete="username" id="sp35LoginEmail" name="username" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Email address"/></div><div class="field"><label>Password</label><input autocomplete="current-password" id="sp35LoginPassword" name="current-password" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Password"/></div><label style="display:flex;align-items:center;gap:8px;margin:8px 0 12px;font-size:13px"><input id="sp35RememberMaster" style="width:auto" type="checkbox"/> Remember this as Master Salesman on this device</label><div class="actions"><button type="button" class="btn primary" onclick="sp35Login()">🔐 Login</button><button type="button" class="btn secondary" onclick="sp35Forgot()">Forgot Password?</button></div><button type="button" class="sp35-btn" onclick="sp35UseSavedMaster()" style="width:100%;margin-top:10px">⚡ Use Saved Master Salesman</button></form><div id="sp35RegisterForm" style="display:none"><div class="sp35-form"><div><label>Salesman Name</label><select id="sp35RegName"><option value="">Select your salesman name</option></select></div><div><label>Mobile</label><input id="sp35RegMobile" inputmode="tel"/></div><div class="full"><label>Email</label><input id="sp35RegEmail" type="email"/></div><div class="full"><label>Create Password</label><input id="sp35RegPassword" minlength="6" type="password"/></div></div><div class="actions"><button class="btn primary" onclick="sp35Register()">Create Salesman Account</button></div><small class="sp35-muted">Firebase Authentication stores the password securely; it is never written to Firestore.</small></div></div></div>
 <script id="shadab-shared-docs-runtime">
 (function(){
 'use strict';
@@ -9815,7 +10013,73 @@ const oldLicenseUpload=window.adminUploadLockedLicense;window.adminUploadLockedL
       const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
       const cards=data.map(v=>`<div class="card"><div class="copy"><div class="store">${esc(v.store||'—')}</div><div>Person: ${esc(v.person||'—')}</div><div>Type: ${esc(v.type||'—')}</div><div>Area: ${esc(v.area||'—')}</div><div>Territory: ${esc(v.territory||'—')}</div><div>Phone: ${esc(v.phone||'—')}</div><div>Date/Time: ${esc(reportDate(v.date))} ${esc(v.time||'')}</div><div>Notes: ${esc(v.notes||'—')}</div></div><div class="photo">${v.photo?`<img src="${v.photo}" alt="">`:'<span></span>'}</div></div>`).join('');
       const w=window.open('about:blank','_blank');if(!w){toastSafe('✕ Print failed — allow pop-ups for this file');return false;}
-      const html=`<!doctype html><html><head><meta charset="utf-8"><title>Shadab Pharmacy — Catalogue Safe Repair</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111;margin:0}h1{font-size:18px;margin:0 0 3px;font-weight:700}p{font-size:9px;margin:3px 0;color:#222}.rule{border-top:1px solid #999;margin:9px 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.card{height:39mm;border:1px solid #b8bdc5;border-radius:7px;padding:7px 7px;display:flex;justify-content:space-between;gap:7px;overflow:hidden;break-inside:avoid}.copy{font-size:8.1px;line-height:1.42;min-width:0;overflow:hidden}.store{font-size:9.2px;font-weight:700;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.photo{width:24mm;height:19mm;flex:0 0 24mm;display:flex;align-items:center;justify-content:center;background:#eee;overflow:hidden;margin-top:1px}.photo img{width:100%;height:100%;object-fit:cover}.total{margin-top:180mm;font-size:9px;color:#333}@media print{button{display:none}}</style></head><body><h1>Shadab Pharmacy</h1><p>Visit Report — ${esc(reportDate(date))}</p><p>Generated: ${esc(typeof nowText==='function'?nowText():new Date().toLocaleString('en-PK'))}</p><div class="rule"></div><div class="grid">${cards}</div><p class="total">Total records: ${data.length}</p></body></html>`;
+      const html=`<!doctype html><html><head><meta charset="utf-8"><title>Shadab Pharmacy — Catalogue Safe Repair</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111;margin:0}h1{font-size:18px;margin:0 0 3px;font-weight:700}p{font-size:9px;margin:3px 0;color:#222}.rule{border-top:1px solid #999;margin:9px 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.card{height:39mm;border:1px solid #b8bdc5;border-radius:7px;padding:7px 7px;display:flex;justify-content:space-between;gap:7px;overflow:hidden;break-inside:avoid}.copy{font-size:8.1px;line-height:1.42;min-width:0;overflow:hidden}.store{font-size:9.2px;font-weight:700;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.photo{width:24mm;height:19mm;flex:0 0 24mm;display:flex;align-items:center;justify-content:center;background:#eee;overflow:hidden;margin-top:1px}.photo img{width:100%;height:100%;object-fit:cover}.total{margin-top:180mm;font-size:9px;color:#333}@media print{button{display:none}}</style></head><body><h1>Shadab Pharmacy</h1><p>Visit Report — ${esc(reportDate(date))}</p><p>Generated: ${esc(typeof nowText==='function'?nowText():new Date().toLocaleString('en-PK'))}</p><div class="rule"></div><div class="grid">${cards}</div><p class="total">Total records: ${data.length}</p>
+<!-- SHADAB PHARMACY — iOS/ANDROID LOGIN INPUT + SAFARI AUTOFILL REPAIR -->
+<style id="shadab-login-input-interaction-v12">
+#sp35AuthModal.sp-login-gate{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+#sp35AuthModal.sp-login-gate>.modal-box{position:relative!important;z-index:2!important;isolation:isolate!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage{pointer-events:none!important;z-index:1!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage .sp-login-pull{pointer-events:auto!important;touch-action:pan-y!important}
+#sp35AuthModal.sp-login-gate #sp35LoginForm,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .field,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .sp-login-password-wrap{position:relative!important;z-index:3!important;pointer-events:auto!important}
+#sp35AuthModal.sp-login-gate #sp35LoginEmail,
+#sp35AuthModal.sp-login-gate #sp35LoginPassword{
+ display:block!important;position:relative!important;z-index:4!important;width:100%!important;min-height:48px!important;
+ box-sizing:border-box!important;pointer-events:auto!important;touch-action:manipulation!important;
+ -webkit-user-select:text!important;user-select:text!important;-webkit-appearance:none!important;
+ opacity:1!important;visibility:visible!important;cursor:text!important;
+}
+@media(max-width:760px){
+ #sp35AuthModal.sp-login-gate{align-items:flex-start!important;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;padding: max(8px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom))!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 0 116px!important;width:100%!important;height:116px!important;min-height:116px!important;margin:0!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp{transform:scale(.31)!important;transform-origin:top center!important}
+ #sp35AuthModal.sp-login-gate>.modal-box{flex:0 0 auto!important;width:100%!important;max-width:480px!important;max-height:none!important;overflow:visible!important;margin:0 auto 12px!important}
+}
+</style>
+<script id="shadab-login-input-interaction-v12-runtime">
+(function(){
+ 'use strict';
+ function repair(){
+  const modal=document.getElementById('sp35AuthModal');
+  const form=document.getElementById('sp35LoginForm');
+  const email=document.getElementById('sp35LoginEmail');
+  const pass=document.getElementById('sp35LoginPassword');
+  if(!modal||!form||!email||!pass)return false;
+  // Preserve existing IDs and handlers while providing a real credential form to Safari.
+  if(form.tagName!=='FORM'){
+   const f=document.createElement('form');
+   f.id=form.id;f.className=form.className;f.style.cssText=form.style.cssText;
+   f.setAttribute('autocomplete','on');f.setAttribute('method','post');f.setAttribute('action','#');f.setAttribute('novalidate','');
+   while(form.firstChild)f.appendChild(form.firstChild);
+   form.replaceWith(f);
+  }
+  const live=document.getElementById('sp35LoginForm');
+  live.setAttribute('autocomplete','on');live.setAttribute('method','post');live.setAttribute('action','#');live.setAttribute('novalidate','');
+  const e=document.getElementById('sp35LoginEmail'),p=document.getElementById('sp35LoginPassword');
+  e.name='username';e.autocomplete='username';e.type='email';e.inputMode='email';e.autocapitalize='none';e.autocorrect='off';e.spellcheck=false;e.readOnly=false;e.disabled=false;e.tabIndex=0;
+  p.name='current-password';p.autocomplete='current-password';p.type='password';p.autocapitalize='none';p.autocorrect='off';p.readOnly=false;p.disabled=false;p.tabIndex=0;
+  [e,p].forEach(el=>{el.style.pointerEvents='auto';el.style.webkitUserSelect='text';el.style.userSelect='text';el.style.touchAction='manipulation';el.setAttribute('aria-disabled','false')});
+  live.querySelectorAll('button').forEach(b=>{if(!b.hasAttribute('type'))b.type='button'});
+  if(live.dataset.spV12Submit!=='1'){
+   live.dataset.spV12Submit='1';
+   live.addEventListener('submit',function(ev){ev.preventDefault();if(typeof window.sp35Login==='function')window.sp35Login();});
+  }
+  return true;
+ }
+ function boot(){repair();setTimeout(repair,250);setTimeout(repair,900);setTimeout(repair,1800)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ document.addEventListener('focusin',function(ev){
+  if(ev.target?.id==='sp35LoginEmail'||ev.target?.id==='sp35LoginPassword'){
+   ev.target.readOnly=false;ev.target.disabled=false;
+  }
+ },true);
+ window.addEventListener('pageshow',()=>setTimeout(repair,100));
+})();
+</script>
+<!-- END SHADAB PHARMACY LOGIN INPUT REPAIR -->
+
+</body></html>`;
 
       w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.print()}catch(_e){}},250);toastSafe('✓ Print view opened');return false;
     }catch(e){return fail('Print Today',e)}
@@ -16506,6 +16770,72 @@ window.spV32SelectMasterTodaySalesman=selectSalesman;
 #summaryScannerModal{touch-action:auto!important;overflow:hidden!important}
 #summaryScannerModal .summary-scanner-frame{touch-action:auto!important;display:block!important;width:100%!important;height:100%!important}
 </style>
+
+<!-- SHADAB PHARMACY — iOS/ANDROID LOGIN INPUT + SAFARI AUTOFILL REPAIR -->
+<style id="shadab-login-input-interaction-v12">
+#sp35AuthModal.sp-login-gate{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+#sp35AuthModal.sp-login-gate>.modal-box{position:relative!important;z-index:2!important;isolation:isolate!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage{pointer-events:none!important;z-index:1!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage .sp-login-pull{pointer-events:auto!important;touch-action:pan-y!important}
+#sp35AuthModal.sp-login-gate #sp35LoginForm,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .field,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .sp-login-password-wrap{position:relative!important;z-index:3!important;pointer-events:auto!important}
+#sp35AuthModal.sp-login-gate #sp35LoginEmail,
+#sp35AuthModal.sp-login-gate #sp35LoginPassword{
+ display:block!important;position:relative!important;z-index:4!important;width:100%!important;min-height:48px!important;
+ box-sizing:border-box!important;pointer-events:auto!important;touch-action:manipulation!important;
+ -webkit-user-select:text!important;user-select:text!important;-webkit-appearance:none!important;
+ opacity:1!important;visibility:visible!important;cursor:text!important;
+}
+@media(max-width:760px){
+ #sp35AuthModal.sp-login-gate{align-items:flex-start!important;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;padding: max(8px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom))!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 0 116px!important;width:100%!important;height:116px!important;min-height:116px!important;margin:0!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp{transform:scale(.31)!important;transform-origin:top center!important}
+ #sp35AuthModal.sp-login-gate>.modal-box{flex:0 0 auto!important;width:100%!important;max-width:480px!important;max-height:none!important;overflow:visible!important;margin:0 auto 12px!important}
+}
+</style>
+<script id="shadab-login-input-interaction-v12-runtime">
+(function(){
+ 'use strict';
+ function repair(){
+  const modal=document.getElementById('sp35AuthModal');
+  const form=document.getElementById('sp35LoginForm');
+  const email=document.getElementById('sp35LoginEmail');
+  const pass=document.getElementById('sp35LoginPassword');
+  if(!modal||!form||!email||!pass)return false;
+  // Preserve existing IDs and handlers while providing a real credential form to Safari.
+  if(form.tagName!=='FORM'){
+   const f=document.createElement('form');
+   f.id=form.id;f.className=form.className;f.style.cssText=form.style.cssText;
+   f.setAttribute('autocomplete','on');f.setAttribute('method','post');f.setAttribute('action','#');f.setAttribute('novalidate','');
+   while(form.firstChild)f.appendChild(form.firstChild);
+   form.replaceWith(f);
+  }
+  const live=document.getElementById('sp35LoginForm');
+  live.setAttribute('autocomplete','on');live.setAttribute('method','post');live.setAttribute('action','#');live.setAttribute('novalidate','');
+  const e=document.getElementById('sp35LoginEmail'),p=document.getElementById('sp35LoginPassword');
+  e.name='username';e.autocomplete='username';e.type='email';e.inputMode='email';e.autocapitalize='none';e.autocorrect='off';e.spellcheck=false;e.readOnly=false;e.disabled=false;e.tabIndex=0;
+  p.name='current-password';p.autocomplete='current-password';p.type='password';p.autocapitalize='none';p.autocorrect='off';p.readOnly=false;p.disabled=false;p.tabIndex=0;
+  [e,p].forEach(el=>{el.style.pointerEvents='auto';el.style.webkitUserSelect='text';el.style.userSelect='text';el.style.touchAction='manipulation';el.setAttribute('aria-disabled','false')});
+  live.querySelectorAll('button').forEach(b=>{if(!b.hasAttribute('type'))b.type='button'});
+  if(live.dataset.spV12Submit!=='1'){
+   live.dataset.spV12Submit='1';
+   live.addEventListener('submit',function(ev){ev.preventDefault();if(typeof window.sp35Login==='function')window.sp35Login();});
+  }
+  return true;
+ }
+ function boot(){repair();setTimeout(repair,250);setTimeout(repair,900);setTimeout(repair,1800)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ document.addEventListener('focusin',function(ev){
+  if(ev.target?.id==='sp35LoginEmail'||ev.target?.id==='sp35LoginPassword'){
+   ev.target.readOnly=false;ev.target.disabled=false;
+  }
+ },true);
+ window.addEventListener('pageshow',()=>setTimeout(repair,100));
+})();
+</script>
+<!-- END SHADAB PHARMACY LOGIN INPUT REPAIR -->
+
 </body></html>`);
       w.document.close();
       w.onload=()=>setTimeout(()=>w.print(),250);
@@ -23563,6 +23893,72 @@ if(typeof oldSync==='function'&&!oldSync.__v12ClearGuard){const f=async function
 </script>
 <!-- ===== END SHADAB CONTROL CENTER STATUS METADATA FIX ===== -->
 
+
+<!-- SHADAB PHARMACY — iOS/ANDROID LOGIN INPUT + SAFARI AUTOFILL REPAIR -->
+<style id="shadab-login-input-interaction-v12">
+#sp35AuthModal.sp-login-gate{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+#sp35AuthModal.sp-login-gate>.modal-box{position:relative!important;z-index:2!important;isolation:isolate!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage{pointer-events:none!important;z-index:1!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage .sp-login-pull{pointer-events:auto!important;touch-action:pan-y!important}
+#sp35AuthModal.sp-login-gate #sp35LoginForm,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .field,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .sp-login-password-wrap{position:relative!important;z-index:3!important;pointer-events:auto!important}
+#sp35AuthModal.sp-login-gate #sp35LoginEmail,
+#sp35AuthModal.sp-login-gate #sp35LoginPassword{
+ display:block!important;position:relative!important;z-index:4!important;width:100%!important;min-height:48px!important;
+ box-sizing:border-box!important;pointer-events:auto!important;touch-action:manipulation!important;
+ -webkit-user-select:text!important;user-select:text!important;-webkit-appearance:none!important;
+ opacity:1!important;visibility:visible!important;cursor:text!important;
+}
+@media(max-width:760px){
+ #sp35AuthModal.sp-login-gate{align-items:flex-start!important;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;padding: max(8px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom))!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 0 116px!important;width:100%!important;height:116px!important;min-height:116px!important;margin:0!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp{transform:scale(.31)!important;transform-origin:top center!important}
+ #sp35AuthModal.sp-login-gate>.modal-box{flex:0 0 auto!important;width:100%!important;max-width:480px!important;max-height:none!important;overflow:visible!important;margin:0 auto 12px!important}
+}
+</style>
+<script id="shadab-login-input-interaction-v12-runtime">
+(function(){
+ 'use strict';
+ function repair(){
+  const modal=document.getElementById('sp35AuthModal');
+  const form=document.getElementById('sp35LoginForm');
+  const email=document.getElementById('sp35LoginEmail');
+  const pass=document.getElementById('sp35LoginPassword');
+  if(!modal||!form||!email||!pass)return false;
+  // Preserve existing IDs and handlers while providing a real credential form to Safari.
+  if(form.tagName!=='FORM'){
+   const f=document.createElement('form');
+   f.id=form.id;f.className=form.className;f.style.cssText=form.style.cssText;
+   f.setAttribute('autocomplete','on');f.setAttribute('method','post');f.setAttribute('action','#');f.setAttribute('novalidate','');
+   while(form.firstChild)f.appendChild(form.firstChild);
+   form.replaceWith(f);
+  }
+  const live=document.getElementById('sp35LoginForm');
+  live.setAttribute('autocomplete','on');live.setAttribute('method','post');live.setAttribute('action','#');live.setAttribute('novalidate','');
+  const e=document.getElementById('sp35LoginEmail'),p=document.getElementById('sp35LoginPassword');
+  e.name='username';e.autocomplete='username';e.type='email';e.inputMode='email';e.autocapitalize='none';e.autocorrect='off';e.spellcheck=false;e.readOnly=false;e.disabled=false;e.tabIndex=0;
+  p.name='current-password';p.autocomplete='current-password';p.type='password';p.autocapitalize='none';p.autocorrect='off';p.readOnly=false;p.disabled=false;p.tabIndex=0;
+  [e,p].forEach(el=>{el.style.pointerEvents='auto';el.style.webkitUserSelect='text';el.style.userSelect='text';el.style.touchAction='manipulation';el.setAttribute('aria-disabled','false')});
+  live.querySelectorAll('button').forEach(b=>{if(!b.hasAttribute('type'))b.type='button'});
+  if(live.dataset.spV12Submit!=='1'){
+   live.dataset.spV12Submit='1';
+   live.addEventListener('submit',function(ev){ev.preventDefault();if(typeof window.sp35Login==='function')window.sp35Login();});
+  }
+  return true;
+ }
+ function boot(){repair();setTimeout(repair,250);setTimeout(repair,900);setTimeout(repair,1800)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ document.addEventListener('focusin',function(ev){
+  if(ev.target?.id==='sp35LoginEmail'||ev.target?.id==='sp35LoginPassword'){
+   ev.target.readOnly=false;ev.target.disabled=false;
+  }
+ },true);
+ window.addEventListener('pageshow',()=>setTimeout(repair,100));
+})();
+</script>
+<!-- END SHADAB PHARMACY LOGIN INPUT REPAIR -->
+
 </body>
 </html>
 
@@ -23949,7 +24345,73 @@ async function clearCompletedDraftImages(rows){
   const rows=readRateHistory();
   const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const body=rows.length?rows.map(r=>`<tr><td>${safe(new Date(r.at||Date.now()).toLocaleString())}</td><td>${safe(r.company||'—')}</td><td>${safe(r.name||'—')}</td><td>${safe(r.oldRate??'—')}</td><td>${safe(r.newRate??'—')}</td><td>${safe(r.source||'manual')}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">No rate changes have been recorded on this Master device yet. Changes made before rate-history tracking was added cannot be reconstructed automatically.</td></tr>';
-  const report=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shadab Pharmacy · Rate History</title><style>:root{color-scheme:light dark}body{font:15px system-ui;margin:0;padding:20px;background:Canvas;color:CanvasText}h1{font-size:22px}p{opacity:.75}button{padding:11px 15px;border-radius:10px;border:1px solid #2688cc;background:#1678bd;color:white;font-weight:700;margin:4px 5px 12px 0} .wrap{overflow:auto;border:1px solid #7a9bb3;border-radius:12px}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid #8aa0b433}th{background:#247bb51c}.empty{text-align:center;padding:24px;line-height:1.6}</style></head><body><h1>✦ Shadab Pharmacy — Product Rate History</h1><p>Master-device local history · ${rows.length} recorded change(s)</p><button onclick="downloadJson()">Export JSON</button><button onclick="window.print()">Print / Save PDF</button><div class="wrap"><table><thead><tr><th>Date & time</th><th>Company</th><th>Product</th><th>Old rate (Rs.)</th><th>New rate (Rs.)</th><th>Source</th></tr></thead><tbody>${body}</tbody></table></div><script>const data=${JSON.stringify(rows).replace(/</g,'\u003c')};function downloadJson(){const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Shadab-Pharmacy-Product-Rate-History.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}<\/script></body></html>`;
+  const report=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shadab Pharmacy · Rate History</title><style>:root{color-scheme:light dark}body{font:15px system-ui;margin:0;padding:20px;background:Canvas;color:CanvasText}h1{font-size:22px}p{opacity:.75}button{padding:11px 15px;border-radius:10px;border:1px solid #2688cc;background:#1678bd;color:white;font-weight:700;margin:4px 5px 12px 0} .wrap{overflow:auto;border:1px solid #7a9bb3;border-radius:12px}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid #8aa0b433}th{background:#247bb51c}.empty{text-align:center;padding:24px;line-height:1.6}</style></head><body><h1>✦ Shadab Pharmacy — Product Rate History</h1><p>Master-device local history · ${rows.length} recorded change(s)</p><button onclick="downloadJson()">Export JSON</button><button onclick="window.print()">Print / Save PDF</button><div class="wrap"><table><thead><tr><th>Date & time</th><th>Company</th><th>Product</th><th>Old rate (Rs.)</th><th>New rate (Rs.)</th><th>Source</th></tr></thead><tbody>${body}</tbody></table></div><script>const data=${JSON.stringify(rows).replace(/</g,'\u003c')};function downloadJson(){const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Shadab-Pharmacy-Product-Rate-History.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}<\/script>
+<!-- SHADAB PHARMACY — iOS/ANDROID LOGIN INPUT + SAFARI AUTOFILL REPAIR -->
+<style id="shadab-login-input-interaction-v12">
+#sp35AuthModal.sp-login-gate{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+#sp35AuthModal.sp-login-gate>.modal-box{position:relative!important;z-index:2!important;isolation:isolate!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage{pointer-events:none!important;z-index:1!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage .sp-login-pull{pointer-events:auto!important;touch-action:pan-y!important}
+#sp35AuthModal.sp-login-gate #sp35LoginForm,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .field,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .sp-login-password-wrap{position:relative!important;z-index:3!important;pointer-events:auto!important}
+#sp35AuthModal.sp-login-gate #sp35LoginEmail,
+#sp35AuthModal.sp-login-gate #sp35LoginPassword{
+ display:block!important;position:relative!important;z-index:4!important;width:100%!important;min-height:48px!important;
+ box-sizing:border-box!important;pointer-events:auto!important;touch-action:manipulation!important;
+ -webkit-user-select:text!important;user-select:text!important;-webkit-appearance:none!important;
+ opacity:1!important;visibility:visible!important;cursor:text!important;
+}
+@media(max-width:760px){
+ #sp35AuthModal.sp-login-gate{align-items:flex-start!important;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;padding: max(8px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom))!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 0 116px!important;width:100%!important;height:116px!important;min-height:116px!important;margin:0!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp{transform:scale(.31)!important;transform-origin:top center!important}
+ #sp35AuthModal.sp-login-gate>.modal-box{flex:0 0 auto!important;width:100%!important;max-width:480px!important;max-height:none!important;overflow:visible!important;margin:0 auto 12px!important}
+}
+</style>
+<script id="shadab-login-input-interaction-v12-runtime">
+(function(){
+ 'use strict';
+ function repair(){
+  const modal=document.getElementById('sp35AuthModal');
+  const form=document.getElementById('sp35LoginForm');
+  const email=document.getElementById('sp35LoginEmail');
+  const pass=document.getElementById('sp35LoginPassword');
+  if(!modal||!form||!email||!pass)return false;
+  // Preserve existing IDs and handlers while providing a real credential form to Safari.
+  if(form.tagName!=='FORM'){
+   const f=document.createElement('form');
+   f.id=form.id;f.className=form.className;f.style.cssText=form.style.cssText;
+   f.setAttribute('autocomplete','on');f.setAttribute('method','post');f.setAttribute('action','#');f.setAttribute('novalidate','');
+   while(form.firstChild)f.appendChild(form.firstChild);
+   form.replaceWith(f);
+  }
+  const live=document.getElementById('sp35LoginForm');
+  live.setAttribute('autocomplete','on');live.setAttribute('method','post');live.setAttribute('action','#');live.setAttribute('novalidate','');
+  const e=document.getElementById('sp35LoginEmail'),p=document.getElementById('sp35LoginPassword');
+  e.name='username';e.autocomplete='username';e.type='email';e.inputMode='email';e.autocapitalize='none';e.autocorrect='off';e.spellcheck=false;e.readOnly=false;e.disabled=false;e.tabIndex=0;
+  p.name='current-password';p.autocomplete='current-password';p.type='password';p.autocapitalize='none';p.autocorrect='off';p.readOnly=false;p.disabled=false;p.tabIndex=0;
+  [e,p].forEach(el=>{el.style.pointerEvents='auto';el.style.webkitUserSelect='text';el.style.userSelect='text';el.style.touchAction='manipulation';el.setAttribute('aria-disabled','false')});
+  live.querySelectorAll('button').forEach(b=>{if(!b.hasAttribute('type'))b.type='button'});
+  if(live.dataset.spV12Submit!=='1'){
+   live.dataset.spV12Submit='1';
+   live.addEventListener('submit',function(ev){ev.preventDefault();if(typeof window.sp35Login==='function')window.sp35Login();});
+  }
+  return true;
+ }
+ function boot(){repair();setTimeout(repair,250);setTimeout(repair,900);setTimeout(repair,1800)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ document.addEventListener('focusin',function(ev){
+  if(ev.target?.id==='sp35LoginEmail'||ev.target?.id==='sp35LoginPassword'){
+   ev.target.readOnly=false;ev.target.disabled=false;
+  }
+ },true);
+ window.addEventListener('pageshow',()=>setTimeout(repair,100));
+})();
+</script>
+<!-- END SHADAB PHARMACY LOGIN INPUT REPAIR -->
+
+</body></html>`;
   let win=null;try{win=window.open('about:blank','_blank')}catch(_){}if(win){try{win.document.open();win.document.write(report);win.document.close();toast(rows.length?'Rate history report opened.':'Report opened; currently no rate changes are recorded on this device.');return}catch(e){try{win.close()}catch(_){}}}const blob=new Blob([report],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Shadab-Pharmacy-Product-Rate-History.html';a.target='_blank';document.body.appendChild(a);a.click();a.remove();toast('Rate history report downloaded. Open it from Downloads.');setTimeout(()=>URL.revokeObjectURL(url),60000);
  }
  async function downloadRemainingCataloguePDF(){
@@ -25093,6 +25555,72 @@ window.spFinalDocumentReadRepair={normalizePath,cacheTTL:CACHE_TTL,errorBackoffM
 addAudit('App update loaded',{version:'SHADAB PHARMACY • PHOTO RETENTION + PDF DOWNLOAD FLOW • 2026-10-13',scope:'Master identity session priority, frozen PDF handler capture confirmation, shared-document read cache and short salesman-profile read cache'},'success');
 })();
 </script>
+
+
+<!-- SHADAB PHARMACY — iOS/ANDROID LOGIN INPUT + SAFARI AUTOFILL REPAIR -->
+<style id="shadab-login-input-interaction-v12">
+#sp35AuthModal.sp-login-gate{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+#sp35AuthModal.sp-login-gate>.modal-box{position:relative!important;z-index:2!important;isolation:isolate!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage{pointer-events:none!important;z-index:1!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage .sp-login-pull{pointer-events:auto!important;touch-action:pan-y!important}
+#sp35AuthModal.sp-login-gate #sp35LoginForm,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .field,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .sp-login-password-wrap{position:relative!important;z-index:3!important;pointer-events:auto!important}
+#sp35AuthModal.sp-login-gate #sp35LoginEmail,
+#sp35AuthModal.sp-login-gate #sp35LoginPassword{
+ display:block!important;position:relative!important;z-index:4!important;width:100%!important;min-height:48px!important;
+ box-sizing:border-box!important;pointer-events:auto!important;touch-action:manipulation!important;
+ -webkit-user-select:text!important;user-select:text!important;-webkit-appearance:none!important;
+ opacity:1!important;visibility:visible!important;cursor:text!important;
+}
+@media(max-width:760px){
+ #sp35AuthModal.sp-login-gate{align-items:flex-start!important;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;padding: max(8px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom))!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 0 116px!important;width:100%!important;height:116px!important;min-height:116px!important;margin:0!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp{transform:scale(.31)!important;transform-origin:top center!important}
+ #sp35AuthModal.sp-login-gate>.modal-box{flex:0 0 auto!important;width:100%!important;max-width:480px!important;max-height:none!important;overflow:visible!important;margin:0 auto 12px!important}
+}
+</style>
+<script id="shadab-login-input-interaction-v12-runtime">
+(function(){
+ 'use strict';
+ function repair(){
+  const modal=document.getElementById('sp35AuthModal');
+  const form=document.getElementById('sp35LoginForm');
+  const email=document.getElementById('sp35LoginEmail');
+  const pass=document.getElementById('sp35LoginPassword');
+  if(!modal||!form||!email||!pass)return false;
+  // Preserve existing IDs and handlers while providing a real credential form to Safari.
+  if(form.tagName!=='FORM'){
+   const f=document.createElement('form');
+   f.id=form.id;f.className=form.className;f.style.cssText=form.style.cssText;
+   f.setAttribute('autocomplete','on');f.setAttribute('method','post');f.setAttribute('action','#');f.setAttribute('novalidate','');
+   while(form.firstChild)f.appendChild(form.firstChild);
+   form.replaceWith(f);
+  }
+  const live=document.getElementById('sp35LoginForm');
+  live.setAttribute('autocomplete','on');live.setAttribute('method','post');live.setAttribute('action','#');live.setAttribute('novalidate','');
+  const e=document.getElementById('sp35LoginEmail'),p=document.getElementById('sp35LoginPassword');
+  e.name='username';e.autocomplete='username';e.type='email';e.inputMode='email';e.autocapitalize='none';e.autocorrect='off';e.spellcheck=false;e.readOnly=false;e.disabled=false;e.tabIndex=0;
+  p.name='current-password';p.autocomplete='current-password';p.type='password';p.autocapitalize='none';p.autocorrect='off';p.readOnly=false;p.disabled=false;p.tabIndex=0;
+  [e,p].forEach(el=>{el.style.pointerEvents='auto';el.style.webkitUserSelect='text';el.style.userSelect='text';el.style.touchAction='manipulation';el.setAttribute('aria-disabled','false')});
+  live.querySelectorAll('button').forEach(b=>{if(!b.hasAttribute('type'))b.type='button'});
+  if(live.dataset.spV12Submit!=='1'){
+   live.dataset.spV12Submit='1';
+   live.addEventListener('submit',function(ev){ev.preventDefault();if(typeof window.sp35Login==='function')window.sp35Login();});
+  }
+  return true;
+ }
+ function boot(){repair();setTimeout(repair,250);setTimeout(repair,900);setTimeout(repair,1800)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ document.addEventListener('focusin',function(ev){
+  if(ev.target?.id==='sp35LoginEmail'||ev.target?.id==='sp35LoginPassword'){
+   ev.target.readOnly=false;ev.target.disabled=false;
+  }
+ },true);
+ window.addEventListener('pageshow',()=>setTimeout(repair,100));
+})();
+</script>
+<!-- END SHADAB PHARMACY LOGIN INPUT REPAIR -->
 
 </body>
 </html>
@@ -28219,5 +28747,71 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
 })();
 </script>
 <!-- END FINAL INTERACTION / MASTER MODAL RESTORE -->
+
+<!-- SHADAB PHARMACY — iOS/ANDROID LOGIN INPUT + SAFARI AUTOFILL REPAIR -->
+<style id="shadab-login-input-interaction-v12">
+#sp35AuthModal.sp-login-gate{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+#sp35AuthModal.sp-login-gate>.modal-box{position:relative!important;z-index:2!important;isolation:isolate!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage{pointer-events:none!important;z-index:1!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage .sp-login-pull{pointer-events:auto!important;touch-action:pan-y!important}
+#sp35AuthModal.sp-login-gate #sp35LoginForm,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .field,
+#sp35AuthModal.sp-login-gate #sp35LoginForm .sp-login-password-wrap{position:relative!important;z-index:3!important;pointer-events:auto!important}
+#sp35AuthModal.sp-login-gate #sp35LoginEmail,
+#sp35AuthModal.sp-login-gate #sp35LoginPassword{
+ display:block!important;position:relative!important;z-index:4!important;width:100%!important;min-height:48px!important;
+ box-sizing:border-box!important;pointer-events:auto!important;touch-action:manipulation!important;
+ -webkit-user-select:text!important;user-select:text!important;-webkit-appearance:none!important;
+ opacity:1!important;visibility:visible!important;cursor:text!important;
+}
+@media(max-width:760px){
+ #sp35AuthModal.sp-login-gate{align-items:flex-start!important;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;padding: max(8px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom))!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 0 116px!important;width:100%!important;height:116px!important;min-height:116px!important;margin:0!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp{transform:scale(.31)!important;transform-origin:top center!important}
+ #sp35AuthModal.sp-login-gate>.modal-box{flex:0 0 auto!important;width:100%!important;max-width:480px!important;max-height:none!important;overflow:visible!important;margin:0 auto 12px!important}
+}
+</style>
+<script id="shadab-login-input-interaction-v12-runtime">
+(function(){
+ 'use strict';
+ function repair(){
+  const modal=document.getElementById('sp35AuthModal');
+  const form=document.getElementById('sp35LoginForm');
+  const email=document.getElementById('sp35LoginEmail');
+  const pass=document.getElementById('sp35LoginPassword');
+  if(!modal||!form||!email||!pass)return false;
+  // Preserve existing IDs and handlers while providing a real credential form to Safari.
+  if(form.tagName!=='FORM'){
+   const f=document.createElement('form');
+   f.id=form.id;f.className=form.className;f.style.cssText=form.style.cssText;
+   f.setAttribute('autocomplete','on');f.setAttribute('method','post');f.setAttribute('action','#');f.setAttribute('novalidate','');
+   while(form.firstChild)f.appendChild(form.firstChild);
+   form.replaceWith(f);
+  }
+  const live=document.getElementById('sp35LoginForm');
+  live.setAttribute('autocomplete','on');live.setAttribute('method','post');live.setAttribute('action','#');live.setAttribute('novalidate','');
+  const e=document.getElementById('sp35LoginEmail'),p=document.getElementById('sp35LoginPassword');
+  e.name='username';e.autocomplete='username';e.type='email';e.inputMode='email';e.autocapitalize='none';e.autocorrect='off';e.spellcheck=false;e.readOnly=false;e.disabled=false;e.tabIndex=0;
+  p.name='current-password';p.autocomplete='current-password';p.type='password';p.autocapitalize='none';p.autocorrect='off';p.readOnly=false;p.disabled=false;p.tabIndex=0;
+  [e,p].forEach(el=>{el.style.pointerEvents='auto';el.style.webkitUserSelect='text';el.style.userSelect='text';el.style.touchAction='manipulation';el.setAttribute('aria-disabled','false')});
+  live.querySelectorAll('button').forEach(b=>{if(!b.hasAttribute('type'))b.type='button'});
+  if(live.dataset.spV12Submit!=='1'){
+   live.dataset.spV12Submit='1';
+   live.addEventListener('submit',function(ev){ev.preventDefault();if(typeof window.sp35Login==='function')window.sp35Login();});
+  }
+  return true;
+ }
+ function boot(){repair();setTimeout(repair,250);setTimeout(repair,900);setTimeout(repair,1800)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ document.addEventListener('focusin',function(ev){
+  if(ev.target?.id==='sp35LoginEmail'||ev.target?.id==='sp35LoginPassword'){
+   ev.target.readOnly=false;ev.target.disabled=false;
+  }
+ },true);
+ window.addEventListener('pageshow',()=>setTimeout(repair,100));
+})();
+</script>
+<!-- END SHADAB PHARMACY LOGIN INPUT REPAIR -->
+
 </body>
 </html>
