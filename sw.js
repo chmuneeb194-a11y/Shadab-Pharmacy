@@ -1,7 +1,7 @@
 /* Shadab Pharmacy Service Worker v6 - verified mobile app-shell update. */
 'use strict';
 
-const CACHE_VERSION = 'shadab-shell-v8-20261215';
+const CACHE_VERSION = 'shadab-shell-v9-20261215';
 const SHELL_CACHE = CACHE_VERSION;
 const APP_SHELL_URL = new URL('./index.html', self.registration.scope).href;
 const ROOT_URL = new URL('./', self.registration.scope).href;
@@ -38,7 +38,7 @@ self.addEventListener('install', event => {
     const type = response.headers.get('content-type') || '';
     if (type && !/text\/html|application\/xhtml\+xml/i.test(type)) throw new Error('App-shell response was not HTML.');
     const body = await response.clone().text();
-    if (!body || body.length < 100000 || !/SHADAB PHARMACY/i.test(body) || !/2026-12-15-catalogue-watermark-sort-v8/.test(body)) {
+    if (!body || body.length < 100000 || !/SHADAB PHARMACY/i.test(body) || !/2026-12-15-catalogue-watermark-sort-v9/.test(body)) {
       throw new Error('New app shell did not pass its build-integrity check; previous worker stays active.');
     }
     const shell = new Response(body, { status: 200, headers: { 'Content-Type': type || 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
