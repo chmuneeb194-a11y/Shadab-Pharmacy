@@ -1,12 +1,12 @@
-/* Shadab Pharmacy Service Worker — verified automatic PWA updates r13. */
+/* Shadab Pharmacy Service Worker — verified automatic PWA updates r15. */
 'use strict';
 
-const CACHE_VERSION = 'shadab-shell-v13-20261216';
+const CACHE_VERSION = 'shadab-shell-v15-20261216';
 const SHELL_CACHE = CACHE_VERSION;
 const APP_SHELL_URL = new URL('./index.html', self.registration.scope).href;
 const ROOT_URL = new URL('./', self.registration.scope).href;
-const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261216-r13', self.registration.scope).href;
-const BUILD_MARKER = '2026-12-16-pwa-autoupdate-r13';
+const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261216-r15', self.registration.scope).href;
+const BUILD_MARKER = '2026-12-16-salesman-login-flow-r15';
 const OPTIONAL_SHELL_URLS = [
   new URL('./manifest.webmanifest', self.registration.scope).href,
   new URL('./icon-192.png', self.registration.scope).href,
