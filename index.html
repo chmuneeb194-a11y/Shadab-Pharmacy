@@ -24502,7 +24502,7 @@ async function loadManifest(){
    doc.setFont('helvetica','normal');doc.setTextColor(95,119,143);doc.setFontSize(6.5);doc.text(selectedLabel+'  ·  '+chosen.length+' PRODUCTS',pageW-margin-1.0,29.2,{align:'right'});doc.setTextColor(20,40,60);
   }
   function addPage(){if(pageIndex>0)doc.addPage();header();pageIndex++;}
-  async function toPdfImage(src){return await new Promise(resolve=>{const im=new Image();im.onload=()=>{try{const ow=im.naturalWidth||im.width,oh=im.naturalHeight||im.height;const scale=Math.min(1,560/Math.max(ow,oh));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(ow*scale));cv.height=Math.max(1,Math.round(oh*scale));const cx=cv.getContext('2d',{alpha:false});if(!cx)throw new Error('Canvas context unavailable');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);resolve({src:cv.toDataURL('image/jpeg',.84),w:cv.width,h:cv.height});}catch(e){resolve({src,w:1,h:1});}};im.onerror=()=>resolve({src,w:1,h:1});im.src=src;});}
+  async function toPdfImage(src){return await new Promise(resolve=>{const im=new Image();im.onload=()=>{const ow=im.naturalWidth||im.width||1,oh=im.naturalHeight||im.height||1;try{const scale=Math.min(1,560/Math.max(ow,oh));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(ow*scale));cv.height=Math.max(1,Math.round(oh*scale));const cx=cv.getContext('2d',{alpha:false});if(!cx)throw new Error('Canvas context unavailable');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);resolve({src:cv.toDataURL('image/jpeg',.84),w:cv.width,h:cv.height});}catch(e){console.warn('PDF image canvas conversion unavailable; using original image',e);resolve({src,w:ow,h:oh});}};im.onerror=()=>resolve({src,w:1,h:1});im.src=src;});}
   async function applyCatalogueDiagonalWatermark(fit){
    // One mandatory watermark renderer is used by both single-company and all-company
    // exports. It brands only the temporary PDF bitmap; source uploads and IndexedDB
@@ -24516,13 +24516,13 @@ async function loadManifest(){
    const minSide=Math.min(cv.width,cv.height),diag=Math.hypot(cv.width,cv.height);
    const logoSize=Math.max(24,Math.min(88,Math.round(minSide*.16)));
    const fontSize=Math.max(15,Math.min(34,Math.round(minSide*.075)));
-   ctx.save();ctx.globalAlpha=.22;ctx.translate(cv.width/2,cv.height/2);ctx.rotate(Math.atan2(cv.height,cv.width));
+   ctx.save();ctx.globalAlpha=.34;ctx.translate(cv.width/2,cv.height/2);ctx.rotate(Math.atan2(cv.height,cv.width));
    ctx.font='800 '+fontSize+'px Arial, sans-serif';ctx.textBaseline='middle';
    const brand='SHADAB PHARMACY',gap=Math.max(8,Math.round(minSide*.035)),textW=ctx.measureText(brand).width;
    const naturalW=logoSize+gap+textW,scale=Math.min(1,(diag*.82)/naturalW),drawLogo=logoSize*scale;
    const start=-((drawLogo+gap*scale+textW*scale)/2);
    ctx.drawImage(logo,start,-drawLogo/2,drawLogo,drawLogo);
-   ctx.fillStyle='#123f5c';ctx.font='800 '+Math.max(12,Math.round(fontSize*scale))+'px Arial, sans-serif';
+   ctx.fillStyle='#0b3552';ctx.font='900 '+Math.max(13,Math.round(fontSize*scale))+'px Arial, sans-serif';
    ctx.fillText(brand,start+drawLogo+gap*scale,0);
    ctx.restore();
    const result={src:cv.toDataURL('image/jpeg',.92),w:cv.width,h:cv.height};
@@ -24541,7 +24541,7 @@ async function loadManifest(){
    const inPage=i%(cols*rows),r=Math.floor(inPage/cols),col=inPage%cols;
    const x=margin+col*(cardW+gapX),y=gridTop+r*(cardH+gapY);
    doc.setDrawColor(185,204,222);doc.setLineWidth(.25);doc.setFillColor(255,255,255);doc.roundedRect(x,y,cardW,cardH,1.7,1.7,'FD');
-   const imageBoxX=x+1.1,imageBoxY=y+0.8,imageBoxW=cardW-2.2,imageBoxH=cardH*.56-1.2;
+   const imageBoxX=x+1.1,imageBoxY=y+0.65,imageBoxW=cardW-2.2,imageBoxH=cardH*.49-1.0;
    if(img){try{
     const fit=await toPdfImage(img);
     // Keep the complete source image ratio and add branding only to this temporary
@@ -24550,8 +24550,11 @@ async function loadManifest(){
     const scale=Math.min(maxW/fit.w,maxH/fit.h);
     const drawW=fit.w*scale,drawH=fit.h*scale;
     const drawX=imageBoxX+(imageBoxW-drawW)/2,drawY=imageBoxY+(imageBoxH-drawH)/2;
-    const branded=await applyCatalogueDiagonalWatermark(fit);
-    doc.addImage(branded.src,'JPEG',drawX,drawY,drawW,drawH,undefined,'FAST');
+    // iOS Safari can occasionally reject the secondary Canvas watermark pass.
+    // Keep the product image in the PDF and let the jsPDF vector watermark below
+    // provide a reliable visible brand mark on top of it.
+    try{const branded=await applyCatalogueDiagonalWatermark(fit);doc.addImage(branded.src,'JPEG',drawX,drawY,drawW,drawH,undefined,'FAST');}
+    catch(watermarkCanvasError){console.warn('PDF bitmap watermark fallback to original image; vector watermark will be applied',p.id,watermarkCanvasError);doc.addImage(fit.src,'JPEG',drawX,drawY,drawW,drawH,undefined,'FAST');}
    }catch(e){console.warn('PDF product image omitted',p.id,e)}}else{
     doc.setFillColor(235,243,249);doc.roundedRect(imageBoxX+1,imageBoxY+1,imageBoxW-2,imageBoxH-2,1.2,1.2,'F');
     doc.setTextColor(104,128,148);doc.setFont('helvetica','normal');doc.setFontSize(5.8);doc.text('IMAGE NOT CACHED',x+cardW/2,imageBoxY+imageBoxH/2,{align:'center',maxWidth:imageBoxW-3});
@@ -24560,13 +24563,13 @@ async function loadManifest(){
     // bitmap, so it remains present even if iOS canvas/logo decoding fails.
     try{
       const wcx=imageBoxX+imageBoxW/2,wcy=imageBoxY+imageBoxH/2;
-      doc.setDrawColor(145,170,188);doc.setLineWidth(.35);doc.circle(wcx-9,wcy,3.2,'S');
-      doc.setTextColor(125,153,174);doc.setFont('helvetica','bold');doc.setFontSize(5.2);
-      doc.text('SP',wcx-9,wcy+1.5,{align:'center'});
-      doc.setTextColor(125,153,174);doc.setFont('helvetica','bold');doc.setFontSize(5.7);
+      doc.setDrawColor(42,91,119);doc.setLineWidth(.45);doc.circle(wcx-10,wcy,3.6,'S');
+      doc.setTextColor(28,75,104);doc.setFont('helvetica','bold');doc.setFontSize(5.8);
+      doc.text('SP',wcx-10,wcy+1.8,{align:'center'});
+      doc.setTextColor(28,75,104);doc.setFont('helvetica','bold');doc.setFontSize(6.4);
       doc.text('SHADAB PHARMACY',wcx+5,wcy+1.8,{align:'center',angle:35});
     }catch(watermarkError){console.error('PDF vector watermark failed',watermarkError);}
-    const nameY=y+cardH*.575,companyY=y+cardH*.635,rateY=y+cardH-4.0;
+    const nameY=y+cardH*.535,companyY=y+cardH*.615,rateY=y+cardH-4.0;
    doc.setTextColor(16,42,67);doc.setFont('helvetica','bold');doc.setFontSize(7.2);let name=String(p.name||'');while(name.length>3&&doc.getTextWidth(name)>cardW-5)name=name.slice(0,-2).trimEnd()+'…';doc.text(name,x+cardW/2,nameY,{align:'center',maxWidth:cardW-4});
    doc.setTextColor(67,91,116);doc.setFont('helvetica','bold');doc.setFontSize(6.2);let company=String(p.company||'');while(company.length>3&&doc.getTextWidth(company)>cardW-5)company=company.slice(0,-2).trimEnd()+'…';doc.text(company,x+cardW/2,companyY,{align:'center',maxWidth:cardW-4});
    const gstA=Number(p.gstA)||0,gstB=Number(p.gstB)||0,gstRate=gstA+gstB,hasGst=(p.gstA!==null&&p.gstA!==undefined&&p.gstA!=='')||(p.gstB!==null&&p.gstB!==undefined&&p.gstB!==''),gstAmount=hasGst?Number(p.rate||0)*gstRate/100:0,mrp=Number(p.rate||0)+gstAmount;doc.setFillColor(0,133,119);doc.roundedRect(x+1.4,y+cardH-8.2,cardW-2.8,6.9,.9,.9,'F');doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);doc.setFontSize(4.8);if(hasGst){doc.text('R.P. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2})+' + '+gstRate+'%',x+cardW/2,y+cardH-6.5,{align:'center',maxWidth:cardW-4});doc.setFontSize(4.5);doc.text('GST Rs. '+gstAmount.toLocaleString('en-PK',{maximumFractionDigits:2})+' = MRP Rs. '+mrp.toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-3.7,{align:'center',maxWidth:cardW-4});}else{doc.setFontSize(5.2);doc.text('MRP Rs. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-4.0,{align:'center',maxWidth:cardW-4});}
