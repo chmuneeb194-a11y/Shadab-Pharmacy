@@ -1,0 +1,30 @@
+SHADAB PHARMACY — RELEASE CANDIDATE
+Date: 2026-12-17
+
+Included files (keep filenames and paths unchanged):
+- index.html
+- sw.js
+- manifest.webmanifest
+
+Static validation performed:
+- manifest.webmanifest parsed as valid JSON; display=standalone.
+- sw.js passed Node syntax check.
+- 147 executable inline JavaScript blocks in index.html passed Node syntax check.
+
+Important scope:
+- The current index.html already contains the redesigned login controls/theme options from the prior update.
+- The existing layered login/authentication code has NOT been wholesale deleted or rewritten. It is shared with salesman/admin/session flows; deleting it without device regression tests would risk breaking Android/Desktop and user data.
+- The service worker uses offline-first navigation and caches the exact pinned Firebase compat runtime URLs (Firebase 10.12.2) when available during installation.
+- Static checks do not prove successful iPhone Safari/Home Screen execution or offline authentication. Real-device acceptance testing is still required.
+
+Offline expectations:
+- An already authenticated device can reopen the cached app shell and use locally available data offline, once the service worker has installed and the app has been opened online at least once.
+- First-time login, registration, password reset, cloud reads/writes, and cloud sync require internet.
+- Safari and an iOS Home Screen app can have separate storage/session contexts. Sign in once inside the installed Home Screen app before testing its offline session.
+
+Deployment:
+1. Back up the current GitHub files.
+2. Upload all three included files to their existing paths, keeping filenames unchanged.
+3. Open the deployed app online on each device and allow the service worker to install.
+4. Test login and dashboard first; then test offline relaunch on the same device.
+5. Do not describe this candidate as fully verified until actual iPhone, Android, and Desktop tests pass.

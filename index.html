@@ -28259,6 +28259,110 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
 </script>
 <!-- END FINAL INTERACTION / MASTER MODAL RESTORE -->
 
+<!-- SP LOGIN THEMES V3 — 8 THEMES + DEVICE LAYOUT -->
+<style id="sp-login-themes-v3-css">
+#sp35AuthModal.sp-login-gate{--sp-login-bg:#07111f;--sp-login-panel:#101d2c;--sp-login-text:#eef5ff;--sp-login-muted:#a8b8ca;}
+#sp35AuthModal.sp-login-gate{background:radial-gradient(ellipse at 20% 25%,color-mix(in srgb,var(--sp-login-color) 22%,transparent),transparent 46%),linear-gradient(135deg,#030812,var(--sp-login-bg))!important}
+#sp35AuthModal.sp-login-gate>.modal-box{background:linear-gradient(145deg,color-mix(in srgb,var(--sp-login-panel) 94%,var(--sp-login-color)),#080f1b)!important;border-color:color-mix(in srgb,var(--sp-login-color) 42%,#ffffff22)!important}
+#sp35AuthModal.sp-login-gate .modal-head{display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important}
+#sp35AuthModal.sp-login-gate .modal-head h3{flex:1 1 auto!important;min-width:100px!important}
+#sp35AuthModal.sp-login-gate .modal-head .close{display:flex!important;flex:0 0 38px!important;order:3!important;cursor:pointer!important;touch-action:manipulation!important}
+#sp35AuthModal.sp-login-gate .sp-login-theme-dots{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 1 auto;order:2;max-width:100%;}
+#sp35AuthModal.sp-login-gate .sp-login-theme-dot{appearance:none;-webkit-appearance:none;width:19px;height:19px;min-width:19px;min-height:19px;padding:0!important;border:2px solid #ffffff88!important;border-radius:50%!important;box-shadow:0 1px 5px #0008;cursor:pointer;touch-action:manipulation;}
+#sp35AuthModal.sp-login-gate .sp-login-theme-dot[aria-pressed="true"]{outline:2px solid var(--sp-login-color)!important;outline-offset:3px;transform:scale(1.08)}
+#sp35AuthModal.sp-login-gate .sp-login-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+#sp35AuthModal.sp-login-gate .sp-login-method{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid color-mix(in srgb,var(--sp-login-color) 50%,#ffffff24)!important;border-radius:13px!important;background:linear-gradient(145deg,#1b2b3e,#101b2a)!important;color:#f4f8ff!important;font-size:11px;font-weight:700;cursor:pointer;touch-action:manipulation}
+#sp35AuthModal.sp-login-gate .sp-login-method .sp-login-method-icon{font-size:22px;line-height:1.1}
+#sp35AuthModal.sp-login-gate .sp-login-method:active{transform:scale(.98)}
+#sp35AuthModal.sp-login-gate input:not([type=checkbox]),#sp35AuthModal.sp-login-gate select{position:relative!important;z-index:2!important;pointer-events:auto!important;touch-action:manipulation!important;-webkit-user-select:text!important;user-select:text!important;}
+#sp35AuthModal.sp-login-gate .field{position:relative!important;z-index:1!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage{pointer-events:none!important}
+#sp35AuthModal.sp-login-gate .sp-login-pull,#sp35AuthModal.sp-login-gate .sp-login-cord{display:none!important}
+#sp35AuthModal.sp-login-gate .sp-login-lamp-stage .sp-login-pull{pointer-events:auto!important}
+@media(min-width:761px){
+ #sp35AuthModal.sp-login-gate{flex-direction:row!important;align-items:center!important;justify-content:center!important;padding:clamp(24px,4vw,64px)!important;gap:clamp(28px,5vw,80px)!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 1 360px!important;width:min(360px,34vw)!important;height:460px!important}
+ #sp35AuthModal.sp-login-gate>.modal-box{flex:0 1 480px!important;width:min(480px,46vw)!important;max-width:480px!important;max-height:calc(100dvh - 64px)!important;padding:28px!important}
+}
+@media(max-width:760px){
+ #sp35AuthModal.sp-login-gate{flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))!important}
+ #sp35AuthModal.sp-login-gate .modal-head{gap:7px!important}
+ #sp35AuthModal.sp-login-gate .modal-head h3{font-size:20px!important}
+ #sp35AuthModal.sp-login-gate .sp-login-theme-dots{gap:5px;flex-wrap:nowrap}
+ #sp35AuthModal.sp-login-gate .sp-login-theme-dot{width:17px;height:17px;min-width:17px;min-height:17px}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 0 126px!important;width:100%!important;height:126px!important;min-height:126px!important;margin:0!important;pointer-events:none!important}
+ #sp35AuthModal.sp-login-gate .sp-login-lamp{transform:scale(.34)!important;transform-origin:center center!important}
+ #sp35AuthModal.sp-login-gate .sp-login-hint{display:none!important}
+ #sp35AuthModal.sp-login-gate>.modal-box{flex:0 0 auto!important;width:100%!important;max-width:480px!important;max-height:calc(100dvh - 145px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;overflow-y:auto!important;overflow-x:hidden!important;padding:15px!important;margin:0 auto!important}
+ #sp35AuthModal.sp-login-gate .sp-login-method{min-height:58px}
+}
+@media(max-width:380px){#sp35AuthModal.sp-login-gate .sp-login-theme-dot{width:15px;height:15px;min-width:15px;min-height:15px}#sp35AuthModal.sp-login-gate .sp-login-theme-dots{gap:4px}}
+</style>
+<script id="sp-login-themes-v3-runtime">
+(function(){
+ 'use strict';
+ const KEY='shadab_login_theme_v3';
+ const themes=[
+  {name:'Blue',accent:'#2878e8',glow:'rgba(40,120,232,.34)',bg:'#07172d',panel:'#102846'},
+  {name:'Green',accent:'#19a875',glow:'rgba(25,168,117,.34)',bg:'#071d18',panel:'#10372b'},
+  {name:'Purple',accent:'#9362e8',glow:'rgba(147,98,232,.34)',bg:'#17102b',panel:'#2a1c43'},
+  {name:'Orange',accent:'#e68b35',glow:'rgba(230,139,53,.34)',bg:'#241508',panel:'#3b2614'},
+  {name:'Rose',accent:'#dc5e91',glow:'rgba(220,94,145,.34)',bg:'#260f1c',panel:'#3c1b2d'},
+  {name:'Teal',accent:'#19b8b2',glow:'rgba(25,184,178,.34)',bg:'#061e22',panel:'#10363a'},
+  {name:'Red',accent:'#e34b50',glow:'rgba(227,75,80,.34)',bg:'#250d11',panel:'#3b171b'},
+  {name:'Midnight',accent:'#9aa9c5',glow:'rgba(154,169,197,.30)',bg:'#080b13',panel:'#1b2230'}
+ ];
+ function apply(modal,index){
+  const t=themes[index]||themes[0];
+  modal.dataset.loginTheme=String(index);
+  modal.style.setProperty('--sp-login-color',t.accent);
+  modal.style.setProperty('--sp-login-glow',t.glow);
+  modal.style.setProperty('--sp-login-bg',t.bg);
+  modal.style.setProperty('--sp-login-panel',t.panel);
+  modal.querySelectorAll('.sp-login-theme-dot').forEach((b,i)=>b.setAttribute('aria-pressed',i===index?'true':'false'));
+  try{localStorage.setItem(KEY,String(index))}catch(e){}
+ }
+ function build(modal){
+  const head=modal.querySelector('.modal-head');if(!head)return;
+  let dots=head.querySelector('.sp-login-theme-dots');
+  if(!dots){
+   dots=document.createElement('div');dots.className='sp-login-theme-dots';dots.setAttribute('role','group');dots.setAttribute('aria-label','Login colour themes');
+   themes.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='sp-login-theme-dot';b.style.background=t.accent;b.title=t.name;b.setAttribute('aria-label',t.name+' theme');b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>apply(modal,i));dots.appendChild(b)});
+   const close=head.querySelector('.close');if(close)head.insertBefore(dots,close);else head.appendChild(dots);
+  }
+  const login=modal.querySelector('#sp35LoginForm');
+  if(login&&!login.querySelector('.sp-login-methods')){
+   const methods=document.createElement('div');methods.className='sp-login-methods';
+   methods.innerHTML='<button type="button" class="sp-login-method" data-method="face"><span class="sp-login-method-icon" aria-hidden="true">◉</span><span>Face ID</span></button><button type="button" class="sp-login-method" data-method="finger"><span class="sp-login-method-icon" aria-hidden="true">◎</span><span>Fingerprint</span></button><button type="button" class="sp-login-method" data-method="password"><span class="sp-login-method-icon" aria-hidden="true">🔒</span><span>Password</span></button>';
+   const actions=login.querySelector('.actions');if(actions)actions.insertAdjacentElement('afterend',methods);else login.appendChild(methods);
+   methods.querySelector('[data-method="password"]').addEventListener('click',()=>{const p=login.querySelector('#sp35LoginPassword');try{p?.focus({preventScroll:false})}catch(e){p?.focus()} });
+   ['face','finger'].forEach(k=>methods.querySelector('[data-method="'+k+'"]').addEventListener('click',async()=>{
+    if(typeof window.shadabPasskeyLogin==='function'){
+     try{await window.shadabPasskeyLogin(k)}catch(e){alert(e?.message||'Passkey sign-in could not be completed. Please use password login.')} 
+    }else{
+     alert('Biometric sign-in is not configured for this account yet. Please use Email and Password.');
+    }
+   }));
+  }
+  if(!modal.dataset.spLoginCloseV3){
+   const close=head.querySelector('.close');
+   if(close){
+    close.dataset.spLoginCloseV3='1';close.setAttribute('aria-label','Close login');close.title='Close login';
+    close.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();modal.classList.remove('show');document.body.style.overflow='';document.documentElement.style.overflow='';},{capture:true});
+   }
+   modal.dataset.spLoginCloseV3='1';
+  }
+  let saved=0;try{saved=parseInt(localStorage.getItem(KEY)||'0',10)}catch(e){}
+  apply(modal,Number.isInteger(saved)&&saved>=0&&saved<themes.length?saved:0);
+ }
+ function boot(){const m=document.getElementById('sp35AuthModal');if(m)build(m)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ setTimeout(boot,700);
+})();
+</script>
+<!-- END SP LOGIN THEMES V3 -->
+
+
 <!-- R18: removed V12 login input/touch repair; restored original login markup from 2026-12-14 baseline. -->
 
 
