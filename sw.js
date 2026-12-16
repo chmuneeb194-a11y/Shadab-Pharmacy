@@ -5,8 +5,8 @@ const CACHE_VERSION = 'shadab-shell-v19-20261216';
 const SHELL_CACHE = CACHE_VERSION;
 const APP_SHELL_URL = new URL('./index.html', self.registration.scope).href;
 const ROOT_URL = new URL('./', self.registration.scope).href;
-const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261216-r19', self.registration.scope).href;
-const BUILD_MARKER = '2026-12-16-salesman-login-flow-r19';
+const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261216-r20', self.registration.scope).href;
+const BUILD_MARKER = '2026-12-16-salesman-login-flow-r20';
 const OPTIONAL_SHELL_URLS = [
   new URL('./manifest.webmanifest', self.registration.scope).href,
   new URL('./icon-192.png', self.registration.scope).href,
