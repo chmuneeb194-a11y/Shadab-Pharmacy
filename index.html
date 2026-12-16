@@ -28006,27 +28006,7 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
     const brand=document.createElement('div');brand.className='sp-login-brand';brand.textContent='SHADAB PHARMACY';
     box.insertBefore(brand,box.firstChild);
    }
-   if(!modal.querySelector('.sp-login-lamp-stage')){
-    const stage=document.createElement('section');stage.className='sp-login-lamp-stage';stage.setAttribute('aria-label','Color changing lamp');
-    stage.innerHTML='<div class=\"sp-login-lamp\"><div class=\"sp-login-shade\"></div><div class=\"sp-login-stem\"></div><div class=\"sp-login-base\"></div><div class=\"sp-login-cord\"></div><button type=\"button\" class=\"sp-login-pull\" aria-label=\"Change lamp color\" title=\"Change lamp color\"></button></div><div class=\"sp-login-hint\">Pull the cord to change color</div>';
-    modal.insertBefore(stage,box);
-   }
-   const stage=modal.querySelector('.sp-login-lamp-stage');
-   const pull=stage?.querySelector('.sp-login-pull');
-   if(pull&&!pull.dataset.spLampBound){
-    pull.dataset.spLampBound='1';let n=0;
-    pull.addEventListener('click',function(){
-     n=(n+1)%colors.length;
-     modal.style.setProperty('--sp-login-color',colors[n][0]);
-     modal.style.setProperty('--sp-login-glow',colors[n][1]);
-     modal.querySelectorAll('.modal-box,.sp35-tabs button,#sp35LoginForm button,#sp35RegisterForm button').forEach(el=>{
-      el.style.setProperty('--sp-login-color',colors[n][0]);
-      el.style.setProperty('--sp-login-glow',colors[n][1]);
-     });
-    });
-   }
-   modal.style.setProperty('--sp-login-color',colors[0][0]);
-   modal.style.setProperty('--sp-login-glow',colors[0][1]);
+   /* Legacy lamp UI removed. Login theme dots now own colour selection. */
    modal.dataset.spLoginGateReady='1';
   }
   if(!window.__spLoginGateDecisionStarted){
@@ -28220,43 +28200,7 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
  #sp35AuthModal.sp-login-gate .sp-login-cord{animation:none!important}
 }
 </style>
-<script id="sp-lamp-drag-close-admin-restore-runtime">
-(function(){
- 'use strict';
- function bind(){
-  const modal=document.getElementById('sp35AuthModal');
-  const pull=modal?.querySelector('.sp-login-pull');
-  const cord=modal?.querySelector('.sp-login-cord');
-  if(pull&&cord&&pull.dataset.tapPullBound!=='1'){
-   pull.dataset.tapPullBound='1';
-   const colors=[
-    ['#e8b95e','rgba(255,190,90,.34)'],['#58bfd7','rgba(88,191,215,.34)'],
-    ['#dc78a8','rgba(220,120,168,.34)'],['#82c99a','rgba(130,201,154,.34)'],
-    ['#9998e8','rgba(153,152,232,.34)']
-   ];
-   let index=0;
-   pull.addEventListener('click',function(e){
-    e.preventDefault();e.stopPropagation();
-    index=(index+1)%colors.length;
-    modal.style.setProperty('--sp-login-color',colors[index][0]);
-    modal.style.setProperty('--sp-login-glow',colors[index][1]);
-    modal.querySelectorAll('.modal-box,.sp35-tabs button,#sp35LoginForm button,#sp35RegisterForm button').forEach(el=>{
-     el.style.setProperty('--sp-login-color',colors[index][0]);
-     el.style.setProperty('--sp-login-glow',colors[index][1]);
-    });
-    pull.classList.remove('sp-pull-animate');cord.classList.remove('sp-pull-animate');
-    void pull.offsetWidth;
-    pull.classList.add('sp-pull-animate');cord.classList.add('sp-pull-animate');
-    setTimeout(()=>{pull.classList.remove('sp-pull-animate');cord.classList.remove('sp-pull-animate')},650);
-   });
-  }
-  const close=modal?.querySelector('.modal-head .close');
-  if(close){close.style.setProperty('display','flex','important');close.style.setProperty('visibility','visible','important');close.style.setProperty('opacity','1','important');}
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
- setTimeout(bind,500);
-})();
-</script>
+<!-- Legacy lamp drag/pull runtime removed; modal close is handled by the login UI runtime. -->
 <!-- END FINAL INTERACTION / MASTER MODAL RESTORE -->
 
 <!-- SP LOGIN THEMES V3 — 8 THEMES + DEVICE LAYOUT -->
@@ -28280,8 +28224,7 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
 #sp35AuthModal.sp-login-gate .sp-login-pull,#sp35AuthModal.sp-login-gate .sp-login-cord{display:none!important}
 #sp35AuthModal.sp-login-gate .sp-login-lamp-stage .sp-login-pull{pointer-events:auto!important}
 @media(min-width:761px){
- #sp35AuthModal.sp-login-gate{flex-direction:row!important;align-items:center!important;justify-content:center!important;padding:clamp(24px,4vw,64px)!important;gap:clamp(28px,5vw,80px)!important}
- #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 1 360px!important;width:min(360px,34vw)!important;height:460px!important}
+ #sp35AuthModal.sp-login-gate{flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:clamp(24px,4vw,64px)!important;gap:0!important}
  #sp35AuthModal.sp-login-gate>.modal-box{flex:0 1 480px!important;width:min(480px,46vw)!important;max-width:480px!important;max-height:calc(100dvh - 64px)!important;padding:28px!important}
 }
 @media(max-width:760px){
@@ -28290,10 +28233,7 @@ html[data-shadab-theme="light"] body :is(#shadabRemindersModal,#spCompanyContact
  #sp35AuthModal.sp-login-gate .modal-head h3{font-size:20px!important}
  #sp35AuthModal.sp-login-gate .sp-login-theme-dots{gap:5px;flex-wrap:nowrap}
  #sp35AuthModal.sp-login-gate .sp-login-theme-dot{width:17px;height:17px;min-width:17px;min-height:17px}
- #sp35AuthModal.sp-login-gate .sp-login-lamp-stage{flex:0 0 126px!important;width:100%!important;height:126px!important;min-height:126px!important;margin:0!important;pointer-events:none!important}
- #sp35AuthModal.sp-login-gate .sp-login-lamp{transform:scale(.34)!important;transform-origin:center center!important}
- #sp35AuthModal.sp-login-gate .sp-login-hint{display:none!important}
- #sp35AuthModal.sp-login-gate>.modal-box{flex:0 0 auto!important;width:100%!important;max-width:480px!important;max-height:calc(100dvh - 145px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;overflow-y:auto!important;overflow-x:hidden!important;padding:15px!important;margin:0 auto!important}
+ #sp35AuthModal.sp-login-gate>.modal-box{flex:0 0 auto!important;width:100%!important;max-width:480px!important;max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;overflow-y:auto!important;overflow-x:hidden!important;padding:15px!important;margin:0 auto!important}
  #sp35AuthModal.sp-login-gate .sp-login-method{min-height:58px}
 }
 @media(max-width:380px){#sp35AuthModal.sp-login-gate .sp-login-theme-dot{width:15px;height:15px;min-width:15px;min-height:15px}#sp35AuthModal.sp-login-gate .sp-login-theme-dots{gap:4px}}
