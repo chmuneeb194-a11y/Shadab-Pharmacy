@@ -1,0 +1,37 @@
+SHADAB PHARMACY — FORENSIC REVIEW / OFFLINE PATCH
+Date: 2026-12-17
+
+SOURCE FILES
+- index.html: latest user-uploaded file; retained unchanged.
+- sw.js: latest user-uploaded file; patched for version alignment and offline Firebase runtime caching.
+- manifest.webmanifest: latest user-uploaded file; retained unchanged.
+
+CONFIRMED SOURCE FINDINGS
+1. The screenshot's Android "Salesman Account" panel and iPhone "Salesman Login" panel are states of the same #sp35AuthModal component. The final V7 wrapper displays the account panel only when the Firebase REST session (shadab_rest_auth_v3) exists. Thus the screenshots indicate different locally persisted session state, not necessarily two distinct login pages.
+2. The active salesman login implementation is the later Firebase Authentication REST flow (signInREST), with additional V6 and V7 wrappers. Earlier Firebase SDK implementations remain in the HTML as historical/overwritten definitions. This layered structure makes maintenance and debugging harder.
+3. The iPhone startup login gate checks for a remembered REST session and otherwise shows the login modal. A new login requires internet; an already-authenticated device should be able to use locally saved data offline.
+4. The Service Worker previously cached the app shell and same-origin optional assets only. It explicitly ignored cross-origin requests, including the two pinned Firebase compat scripts loaded by index.html. This could make SDK-dependent modules unavailable offline on a device without those scripts in its HTTP cache.
+5. sw.js used cache name shadab-shell-v19-20261216 while index.html registered sw.js with an r20 query and contained the r20 build marker. This naming mismatch was not, by itself, proof of an install failure, but it was inconsistent and has been aligned.
+6. manifest.webmanifest parses as valid JSON and declares start_url and scope as ./ with standalone display.
+7. index.html is approximately 4.7 MiB and contains 147 inline script elements. Static Node syntax checking found no JS syntax errors in executable inline scripts; one extracted script element is an embedded base64 HTML payload rather than JavaScript. sw.js passes node --check.
+
+PATCH APPLIED TO sw.js
+- Cache name updated to shadab-shell-v20-20261217.
+- Exact Firebase compat runtime URLs pinned to version 10.12.2 are optionally precached during install.
+- Only those exact gstatic runtime URLs are allowed through the cross-origin Service Worker branch.
+- Cached opaque no-cors script responses are supported for offline reuse.
+- Failure to fetch optional CDN scripts does not block installation of a verified app shell.
+- Existing offline-first navigation, build marker validation, and previous-shell fallback retained.
+
+IMPORTANT LIMITATIONS / DEVICE TEST REQUIRED
+- The iPhone's Home Screen web app has its own site storage context. Signing in to Safari does not guarantee the installed Home Screen app has the same localStorage/session. The installed iPhone app must complete one online login in its own context before its saved session can be used offline.
+- A fresh login, password reset, registration, Firebase reads/writes, and cloud sync still require internet. Offline mode is for previously authenticated users and locally stored business data.
+- This environment cannot execute the app inside the user's actual iPhone or Android PWA, inspect their live Service Worker registrations/caches, or verify GitHub Pages deployment. The patch is statically validated only; it is not represented as a completed real-device acceptance test.
+- index.html was deliberately not altered because changing the multi-layer login authority without device-level regression testing risks breaking salesman/admin identity, local visit data, and sync.
+
+POST-DEPLOYMENT TEST
+1. Deploy the ZIP's index.html, sw.js, and manifest.webmanifest to the same GitHub Pages paths, keeping filenames unchanged.
+2. Open the deployed app online on the iPhone Home Screen app (not only Safari), allow the new Service Worker to install, close and reopen once while online.
+3. Sign in once in that installed iPhone app. Confirm it shows the Salesman Account state after reopening.
+4. Turn on Airplane Mode and reopen. Confirm the cached app shell and local dashboard/visit records load. Cloud sync should show offline and resume only after reconnecting.
+5. Repeat the same test on Android and compare the visible account email/name and local data.

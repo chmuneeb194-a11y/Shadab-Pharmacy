@@ -1,7 +1,7 @@
 /* Shadab Pharmacy Service Worker — offline-first verified PWA updates r19. */
 'use strict';
 
-const CACHE_VERSION = 'shadab-shell-v19-20261216';
+const CACHE_VERSION = 'shadab-shell-v20-20261217';
 const SHELL_CACHE = CACHE_VERSION;
 const APP_SHELL_URL = new URL('./index.html', self.registration.scope).href;
 const ROOT_URL = new URL('./', self.registration.scope).href;
@@ -13,6 +13,17 @@ const OPTIONAL_SHELL_URLS = [
   new URL('./icon-512.png', self.registration.scope).href,
   new URL('./apple-touch-icon.png', self.registration.scope).href
 ];
+
+/* Firebase compat runtimes are required by several existing app modules.
+   Pre-cache these exact pinned CDN files so an already-authenticated device
+   can still start the local app when the network is unavailable. */
+const FIREBASE_RUNTIME_URLS = [
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'
+];
+const isFirebaseRuntime = url =>
+  url.origin === 'https://www.gstatic.com' &&
+  FIREBASE_RUNTIME_URLS.includes(url.href);
 
 async function fetchWithTimeout(request, ms = 10000) {
   const controller = new AbortController();
@@ -70,6 +81,23 @@ async function cacheOptionalAssets(cache) {
   }));
 }
 
+async function cacheFirebaseRuntime(cache) {
+  await Promise.all(FIREBASE_RUNTIME_URLS.map(async url => {
+    try {
+      const request = new Request(url, {
+        method: 'GET', mode: 'no-cors', credentials: 'omit', cache: 'no-store'
+      });
+      const response = await fetchWithTimeout(request, 10000);
+      // Opaque no-cors responses are cacheable and usable as classic scripts.
+      if (response && (response.ok || response.type === 'opaque')) {
+        await cache.put(request, response.clone());
+      }
+    } catch (_) {
+      // Firebase CDN availability must not prevent installation of the app shell.
+    }
+  }));
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const shell = await fetchAndCacheShell(20000);
@@ -78,6 +106,7 @@ self.addEventListener('install', event => {
     }
     const cache = await caches.open(SHELL_CACHE);
     await cacheOptionalAssets(cache);
+    await cacheFirebaseRuntime(cache);
     await self.skipWaiting();
   })());
 });
@@ -105,7 +134,26 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.endsWith('/sw.js')) return;
+  if (url.pathname.endsWith('/sw.js')) return;
+
+  if (url.origin !== self.location.origin) {
+    if (!isFirebaseRuntime(url)) return;
+    event.respondWith((async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const fresh = await fetchWithTimeout(request, 8000);
+        if (fresh && (fresh.ok || fresh.type === 'opaque')) {
+          await cache.put(request, fresh.clone());
+        }
+        return fresh;
+      } catch (_) {
+        return Response.error();
+      }
+    })());
+    return;
+  }
 
   const navigation = request.mode === 'navigate';
 
