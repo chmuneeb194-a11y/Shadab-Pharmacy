@@ -59,7 +59,7 @@ function menuGo(target){closeShadabMenu();if(target==="admin")return openAdmin()
       reloadStarted = true;
       location.reload();
     });
-    navigator.serviceWorker.register("./sw.js?v=20261216-r20", { scope: "./", updateViaCache: "none" })
+    navigator.serviceWorker.register("./sw.js?v=20261218-safari-v21", { scope: "./", updateViaCache: "none" })
       .then(function(reg){
         var checkForUpdate = function(){
           if (document.visibilityState === "hidden" || navigator.onLine === false) return;
@@ -3541,6 +3541,82 @@ function printHTML(title,data){
 <!-- GST forensic v2: parser bounds, restored saved tax maps, tax-aware sync, and iOS launch/icon support. -->
 
 
+
+
+<style id="shadab-safari-compatibility-v1">
+/* Safari/iOS compatibility layer. Additive only; Chromium/Android layout is unchanged. */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body { -webkit-font-smoothing:antialiased; }
+input, textarea, select { font-size:16px; }
+button, a, input, textarea, select, [role="button"] { -webkit-tap-highlight-color:transparent; }
+.modal, .modal-box, #sp35AuthModal, #sp35AuthModal .modal-box,
+.sp-added-dash-view, .sp-added-action-overlay, .sp-added-action-sheet,
+#spMasterRouteContent {
+  -webkit-overflow-scrolling:touch;
+}
+#sp35AuthModal input[type="email"],
+#sp35AuthModal input[type="password"],
+#sp35AuthModal input[type="text"],
+#sp35AuthModal input:not([type="checkbox"]) {
+  font-size:16px !important;
+  -webkit-appearance:none;
+  appearance:none;
+  touch-action:manipulation;
+}
+#sp35AuthModal.sp-login-v4 {
+  -webkit-backdrop-filter:blur(18px);
+}
+#sp35AuthModal.sp-login-v4 > .modal-box {
+  -webkit-backdrop-filter:blur(18px);
+}
+@supports (-webkit-touch-callout:none) {
+  html { min-height:100%; }
+  body { min-height:100vh; min-height:-webkit-fill-available; }
+  #sp35AuthModal, .modal {
+    padding-top:max(12px, env(safe-area-inset-top));
+    padding-bottom:max(12px, env(safe-area-inset-bottom));
+  }
+  #sp35AuthModal input, #sp35AuthModal select, #sp35AuthModal textarea {
+    font-size:16px !important;
+  }
+}
+/* Fallbacks for Safari releases without dynamic viewport units. */
+@supports not (height:100dvh) {
+  .sp-added-dash-view, #spMasterRouteContent {
+    height:100vh !important;
+    min-height:100vh !important;
+  }
+  .sp-added-action-sheet {
+    min-height:calc(100vh - 16px) !important;
+  }
+  #sp35AuthModal.sp-login-v4 > .modal-box {
+    max-height:calc(100vh - 32px) !important;
+  }
+}
+@media (max-width:760px) {
+  @supports not (height:100dvh) {
+    #sp35AuthModal.sp-login-v4 > .modal-box {
+      max-height:calc(100vh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    }
+  }
+}
+/* color-mix fallback for older WebKit; modern Safari keeps the selected theme colours. */
+@supports not (color:color-mix(in srgb, red, blue)) {
+  #sp35AuthModal.sp-login-v4 {
+    background:linear-gradient(135deg,#07101d,#14243a 58%,#070d19) !important;
+  }
+  #sp35AuthModal.sp-login-v4 > .modal-box {
+    background:linear-gradient(145deg,#172b43,#0b1422) !important;
+    border-color:rgba(120,160,210,.55) !important;
+  }
+  #sp35AuthModal.sp-login-v4 .sp-login-v4-lamp {
+    background:radial-gradient(ellipse at 50% 62%,rgba(70,125,210,.25),transparent 55%) !important;
+  }
+  #sp35AuthModal.sp-login-v4 .sp-login-v4-method {
+    border-color:rgba(120,160,210,.55) !important;
+  }
+}
+</style>
 
 </body>
 </html>`;

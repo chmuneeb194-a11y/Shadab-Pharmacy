@@ -1,11 +1,11 @@
 /* Shadab Pharmacy Service Worker — offline-first verified PWA updates r19. */
 'use strict';
 
-const CACHE_VERSION = 'shadab-shell-v20-20261217';
+const CACHE_VERSION = 'shadab-shell-v21-20261218-safari';
 const SHELL_CACHE = CACHE_VERSION;
 const APP_SHELL_URL = new URL('./index.html', self.registration.scope).href;
 const ROOT_URL = new URL('./', self.registration.scope).href;
-const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261216-r20', self.registration.scope).href;
+const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261218-safari-v21', self.registration.scope).href;
 const BUILD_MARKER = '2026-12-16-salesman-login-flow-r20';
 const OPTIONAL_SHELL_URLS = [
   new URL('./manifest.webmanifest', self.registration.scope).href,
