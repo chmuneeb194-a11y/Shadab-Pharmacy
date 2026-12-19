@@ -1,11 +1,12 @@
-/* Shadab Pharmacy Service Worker v6 - verified mobile app-shell update. */
+/* Shadab Pharmacy PWA service worker — resilient cache-first app shell.
+   A new worker MUST NOT replace the previous worker unless the new app shell
+   has been fetched and committed successfully. Network refresh never blocks
+   a cached navigation response. */
 'use strict';
 
-const CACHE_VERSION = 'shadab-shell-v11-20261215';
+const CACHE_VERSION = 'shadab-shell-v4-20261214';
 const SHELL_CACHE = CACHE_VERSION;
-const APP_SHELL_URL = new URL('./index.html', self.registration.scope).href;
-const ROOT_URL = new URL('./', self.registration.scope).href;
-const APP_SHELL_FETCH_URL = new URL('./index.html?sp_build=20261215-r11', self.registration.scope).href;
+const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const OPTIONAL_SHELL_URLS = [
   new URL('./manifest.webmanifest', self.registration.scope).href,
   new URL('./icon-192.png', self.registration.scope).href,
@@ -13,12 +14,18 @@ const OPTIONAL_SHELL_URLS = [
   new URL('./apple-touch-icon.png', self.registration.scope).href
 ];
 
-async function fetchWithTimeout(request, ms = 8000) {
+async function fetchWithTimeout(request, ms = 5000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetch(request, { cache: 'no-store', signal: controller.signal, credentials: 'same-origin' });
-  } finally { clearTimeout(timer); }
+    return await fetch(request, {
+      cache: 'no-store',
+      signal: controller.signal,
+      credentials: 'same-origin'
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function cacheOptionalAssets(cache) {
@@ -26,36 +33,51 @@ async function cacheOptionalAssets(cache) {
     try {
       const response = await fetchWithTimeout(url, 4000);
       if (response && response.ok) await cache.put(url, response);
-    } catch (_) { /* An icon/manifest failure must not block the app shell. */ }
+    } catch (_) {
+      // Icons/manifest are useful but are not allowed to block app-shell install.
+    }
   }));
 }
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE);
-    const response = await fetchWithTimeout(APP_SHELL_FETCH_URL, 15000);
-    if (!response || !response.ok) throw new Error('Required app shell could not be fetched; previous worker stays active.');
-    const type = response.headers.get('content-type') || '';
-    if (type && !/text\/html|application\/xhtml\+xml/i.test(type)) throw new Error('App-shell response was not HTML.');
-    const body = await response.clone().text();
-    if (!body || body.length < 100000 || !/SHADAB PHARMACY/i.test(body) || !/2026-12-15-catalogue-unified-renderer-v11/.test(body)) {
-      throw new Error('New app shell did not pass its build-integrity check; previous worker stays active.');
+
+    // The app shell is REQUIRED. If it cannot be fetched and stored, fail this
+    // installation so the browser keeps the previously working service worker.
+    const shellResponse = await fetchWithTimeout(APP_SHELL_URL, 7000);
+    if (!shellResponse || !shellResponse.ok) {
+      throw new Error('Required Shadab Pharmacy app shell could not be fetched.');
     }
-    const shell = new Response(body, { status: 200, headers: { 'Content-Type': type || 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
-    await cache.put(APP_SHELL_URL, shell.clone());
-    await cache.put(ROOT_URL, shell.clone());
+    const contentType = shellResponse.headers.get('content-type') || '';
+    if (contentType && !/text\/html|application\/xhtml\+xml/i.test(contentType)) {
+      throw new Error('App-shell response was not HTML; preserving previous worker.');
+    }
+
+    await cache.put(APP_SHELL_URL, shellResponse.clone());
+
+    // Optional assets are best-effort and never invalidate the verified shell.
     await cacheOptionalAssets(cache);
+
+    // Only take control after the new shell is safely committed.
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const current = await caches.open(SHELL_CACHE);
-    const verified = await current.match(APP_SHELL_URL);
-    if (!verified || !verified.ok) throw new Error('Refusing activation without a verified app shell.');
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith('shadab-shell-') && key !== SHELL_CACHE).map(key => caches.delete(key)));
+    const currentCache = await caches.open(SHELL_CACHE);
+    const verifiedShell = await currentCache.match(APP_SHELL_URL);
+
+    // Defensive rollback protection: never delete the old working shell unless
+    // this version contains a valid cached app shell.
+    if (verifiedShell && verifiedShell.ok) {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter(key => key.startsWith('shadab-shell-') && key !== SHELL_CACHE)
+            .map(key => caches.delete(key))
+      );
+    }
     await self.clients.claim();
   })());
 });
@@ -67,43 +89,52 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
+
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.endsWith('/sw.js')) return;
-  const navigation = request.mode === 'navigate';
-  const key = navigation ? APP_SHELL_URL : request;
-  const refresh = (async () => {
-    const response = await fetchWithTimeout(request, navigation ? 12000 : 6000);
+  if (url.origin !== self.location.origin) return; // Firebase/API/CDN traffic is not cached.
+  if (url.pathname.endsWith('/sw.js')) return;
+
+  const isNavigation = request.mode === 'navigate';
+  const requestKey = isNavigation ? APP_SHELL_URL : request;
+
+  const refreshPromise = (async () => {
+    const response = await fetchWithTimeout(request, 5000);
     if (response && response.ok) {
       const cache = await caches.open(SHELL_CACHE);
-      await cache.put(key, response.clone());
+      await cache.put(requestKey, response.clone());
     }
     return response;
   })().catch(() => null);
+
+  // Refresh in the background. This does not delay a cache hit response.
+  event.waitUntil(refreshPromise);
+
   event.respondWith((async () => {
-    const cache = await caches.open(SHELL_CACHE);
-    // Network-first for app navigation prevents iPhone/Android PWA from repeatedly
-    // opening an old cached HTML shell after a successful deployment.
-    if (navigation) {
-      const fresh = await refresh;
-      if (fresh && fresh.ok) return fresh;
-      const cached = await cache.match(APP_SHELL_URL) || await cache.match(ROOT_URL);
-      if (cached) return cached;
-    } else {
-      const cached = await cache.match(request);
-      if (cached) { event.waitUntil(refresh); return cached; }
-      const fresh = await refresh;
-      if (fresh && fresh.ok) return fresh;
-    }
-    if (navigation) {
-      const oldKeys = (await caches.keys()).filter(k => k.startsWith('shadab-shell-') && k !== SHELL_CACHE).reverse();
-      for (const oldKey of oldKeys) {
-        const oldCache = await caches.open(oldKey);
-        const fallback = await oldCache.match(APP_SHELL_URL) || await oldCache.match(ROOT_URL);
-        if (fallback) return fallback;
+    const currentCache = await caches.open(SHELL_CACHE);
+    let cached = await currentCache.match(isNavigation ? APP_SHELL_URL : request);
+
+    // During a failed/partial update, retain access to the previous app shell.
+    if (!cached && isNavigation) {
+      const keys = (await caches.keys())
+        .filter(key => key.startsWith('shadab-shell-') && key !== SHELL_CACHE)
+        .reverse();
+      for (const key of keys) {
+        const oldCache = await caches.open(key);
+        cached = await oldCache.match(APP_SHELL_URL);
+        if (cached) break;
       }
-      return new Response('Shadab Pharmacy offline shell is not available on this device yet. Connect once and reopen the app.', {
-        status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
-      });
+    }
+
+    if (cached) return cached;
+
+    const fresh = await refreshPromise;
+    if (fresh && fresh.ok) return fresh;
+
+    if (isNavigation) {
+      return new Response(
+        'Shadab Pharmacy offline shell is not available on this device yet. Connect once and reload to save the app for offline use.',
+        { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } }
+      );
     }
     return new Response('', { status: 504 });
   })());
