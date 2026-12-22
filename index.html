@@ -30,7 +30,7 @@ window.Insure=window.Insure||function(){try{if(typeof window.openAdminControlCen
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <title>SHADAB PHARMACY</title>
-<meta name="sp-build-diagnostic" content="2026-12-22-r38-complete-catalogue-company-grouping-missing-products-auth-refresh"/>
+<meta name="sp-build-diagnostic" content="2026-12-23-r40-full-width-company-dividers-24-products-per-page"/>
 <style id="shadab-android-pull-refresh-session-guard-r38">html,body{overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch}body{overscroll-behavior-x:none!important}</style>
 <meta content="SHADAB PHARMACY" name="application-name"/>
 <meta content="yes" name="mobile-web-app-capable"/>
@@ -24394,10 +24394,12 @@ async function loadManifest(){
   // Match the approved V8 PDF: pale background, inset navy header, round SP logo, WhatsApp icon/contact, 4x6 cards.
   const pageW=210,pageH=297,margin=10.58,cols=4,rows=6,gapX=1.76,gapY=1.76;
   const cardW=(pageW-2*margin-gapX*(cols-1))/cols;
-  // Preserve the original 4x6 card grid for BOTH catalogue modes.
-  // In all-company mode, the company heading is embedded in the first card
-  // of each company group, so no full-width divider consumes a product row.
-  const gridTop=25.8,gridBottom=8.8,cardH=(pageH-gridTop-gridBottom-gapY*(rows-1))/rows;
+  // Single-company mode keeps the original 4x6 grid unchanged. All-company
+  // mode keeps 24 product records per page and lays full-width company ribbons
+  // between company groups, dynamically fitting card heights to the page.
+  const gridTop=25.8,gridBottom=8.8,baseCardH=(pageH-gridTop-gridBottom-gapY*(rows-1))/rows;
+  let cardH=baseCardH;
+  const companyDividerH=11.5;
   const selectedLabel=selectedCompany==='__ALL__'?'ALL COMPANIES':selectedCompany;
   let pageIndex=0;
   function header(){
@@ -24422,26 +24424,24 @@ async function loadManifest(){
   }
   function addPage(){if(pageIndex>0)doc.addPage();header();pageIndex++;}
   async function toPdfImage(src){return await new Promise(resolve=>{const im=new Image();im.onload=()=>{try{const ow=im.naturalWidth||im.width,oh=im.naturalHeight||im.height;const scale=Math.min(1,560/Math.max(ow,oh));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(ow*scale));cv.height=Math.max(1,Math.round(oh*scale));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);resolve({src:cv.toDataURL('image/jpeg',.80),w:cv.width,h:cv.height});}catch(e){resolve({src,w:1,h:1});}};im.onerror=()=>resolve({src,w:1,h:1});im.src=src;});}
-  async function drawProductCard(p,x,y,companyStart=false){
+  async function drawProductCard(p,x,y){
    doc.setDrawColor(185,204,222);doc.setLineWidth(.25);doc.setFillColor(255,255,255);doc.roundedRect(x,y,cardW,cardH,1.7,1.7,'FD');
-   const groupLabelH=companyStart&&selectedForPdf==='__ALL__'?4.8:0;
-   const imageBoxX=x+1.1,imageBoxY=y+.45+groupLabelH,imageBoxW=cardW-2.2,imageBoxH=cardH*.64-1.5-groupLabelH;
-   if(groupLabelH){
-    doc.setFillColor(5,42,67);doc.roundedRect(x+1.1,y+.45,cardW-2.2,4.35,.8,.8,'F');
-    doc.setDrawColor(202,164,75);doc.setLineWidth(.22);doc.roundedRect(x+1.1,y+.45,cardW-2.2,4.35,.8,.8,'S');
-    doc.setFont('helvetica','bold');doc.setFontSize(6.8);doc.setTextColor(255,224,145);
-    let groupName=String(p.company||'COMPANY').toUpperCase();while(groupName.length>5&&doc.getTextWidth(groupName)>cardW-5){groupName=groupName.slice(0,-2).trimEnd()+'…';}
-    doc.text(groupName,x+cardW/2,y+3.45,{align:'center',maxWidth:cardW-5});
-   }
+   const imageBoxX=x+1.1,imageBoxY=y+.45,imageBoxW=cardW-2.2,imageBoxH=cardH*.64-1.5;
    const img=cachedImages.get(p.id)||'';
    let productImageRect=null;
    if(img){try{
     const fit=await toPdfImage(img);
-    const drawW=imageBoxW*.66,drawH=imageBoxH*.66;
-    // Keep the original product image scale and center it horizontally.
-    // Keep it centered and raise it slightly to restore breathing room above the product name; the top-left branding corner remains reserved.
+    // Preserve the original image scale on normal pages. On multi-company
+    // pages cardH is dynamically reduced to fit full-width company headings;
+    // calculate the image box from the card's actual height so it never
+    // collides with the product name or the SP corner watermark.
+    const isAllCompaniesLayout=selectedForPdf==='__ALL__';
+    const nameY=isAllCompaniesLayout?y+cardH*.66:y+cardH-14.0;
+    const drawW=imageBoxW*.66;
+    const drawY=imageBoxY+(isAllCompaniesLayout?Math.min(7.4,cardH*.27):7.4);
+    const maxDrawH=Math.max(3,nameY-drawY-1.25);
+    const drawH=isAllCompaniesLayout?Math.min(imageBoxH*.66,maxDrawH):imageBoxH*.66;
     const drawX=imageBoxX+(imageBoxW-drawW)/2;
-    const drawY=imageBoxY+7.4;
     productImageRect={x:drawX,y:drawY,w:drawW,h:drawH};
     doc.addImage(fit.src,'JPEG',drawX,drawY,drawW,drawH,undefined,'FAST');
 
@@ -24486,38 +24486,96 @@ async function loadManifest(){
     doc.setFillColor(235,243,249);doc.roundedRect(imageBoxX+1,imageBoxY+1,imageBoxW-2,imageBoxH-2,1.2,1.2,'F');
     doc.setTextColor(104,128,148);doc.setFont('helvetica','bold');doc.setFontSize(5.4);doc.text('IMAGE NOT AVAILABLE',x+cardW/2,imageBoxY+imageBoxH/2,{align:'center',maxWidth:imageBoxW-3});
    }
-   const nameY=y+cardH-14.0,companyY=y+cardH-10.7,rateY=y+cardH-3.9;
+   const isAllCompaniesLayout=selectedForPdf==='__ALL__';
+   const nameY=isAllCompaniesLayout?y+cardH*.66:y+cardH-14.0;
+   const companyY=isAllCompaniesLayout?y+cardH*.75:y+cardH-10.7;
+   const rateTop=isAllCompaniesLayout?y+cardH*.80:y+cardH-8.0;
+   const rateH=isAllCompaniesLayout?cardH*.17:6.7;
+   const rateLine1Y=isAllCompaniesLayout?y+cardH*.855:y+cardH-6.25;
+   const rateLine2Y=isAllCompaniesLayout?y+cardH*.925:y+cardH-3.85;
+   const rateLine2GSTY=isAllCompaniesLayout?y+cardH*.925:y+cardH-3.45;
    doc.setTextColor(16,42,67);doc.setFont('helvetica','bold');doc.setFontSize(7.2);let name=String(p.name||'');while(name.length>3&&doc.getTextWidth(name)>cardW-5)name=name.slice(0,-2).trimEnd()+'…';doc.text(name,x+cardW/2,nameY,{align:'center',maxWidth:cardW-4});
    doc.setTextColor(91,119,145);doc.setFont('helvetica','normal');doc.setFontSize(6.3);let company=String(p.company||'');while(company.length>3&&doc.getTextWidth(company)>cardW-5)company=company.slice(0,-2).trimEnd()+'…';doc.text(company,x+cardW/2,companyY,{align:'center',maxWidth:cardW-4});
-   const gstA=Number(p.gstA)||0,gstB=Number(p.gstB)||0,gstRate=gstA+gstB,hasGst=(p.gstA!==null&&p.gstA!==undefined&&p.gstA!=='')||(p.gstB!==null&&p.gstB!==undefined&&p.gstB!==''),gstAmount=hasGst?Number(p.rate||0)*gstRate/100:0,mrp=Number(p.rate||0)+gstAmount;doc.setFillColor(0,133,119);doc.roundedRect(x+1.4,y+cardH-8.0,cardW-2.8,6.7,.9,.9,'F');doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);doc.setFontSize(4.8);if(p.rateMissing){doc.text('RATE NOT AVAILABLE',x+cardW/2,y+cardH-3.85,{align:'center',maxWidth:cardW-4});}else if(hasGst){doc.text('R.P. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2})+' + '+gstRate+'%',x+cardW/2,y+cardH-6.25,{align:'center',maxWidth:cardW-4});doc.setFontSize(4.5);doc.text('GST Rs. '+gstAmount.toLocaleString('en-PK',{maximumFractionDigits:2})+' = MRP Rs. '+mrp.toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-3.45,{align:'center',maxWidth:cardW-4});}else{doc.setFontSize(5.2);doc.text('MRP Rs. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-3.85,{align:'center',maxWidth:cardW-4});}
+   const gstA=Number(p.gstA)||0,gstB=Number(p.gstB)||0,gstRate=gstA+gstB,hasGst=(p.gstA!==null&&p.gstA!==undefined&&p.gstA!=='')||(p.gstB!==null&&p.gstB!==undefined&&p.gstB!==''),gstAmount=hasGst?Number(p.rate||0)*gstRate/100:0,mrp=Number(p.rate||0)+gstAmount;doc.setFillColor(0,133,119);doc.roundedRect(x+1.4,rateTop,cardW-2.8,rateH,.9,.9,'F');doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);doc.setFontSize(4.8);if(p.rateMissing){doc.text('RATE NOT AVAILABLE',x+cardW/2,rateLine2Y,{align:'center',maxWidth:cardW-4});}else if(hasGst){doc.text('R.P. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2})+' + '+gstRate+'%',x+cardW/2,rateLine1Y,{align:'center',maxWidth:cardW-4});doc.setFontSize(4.5);doc.text('GST Rs. '+gstAmount.toLocaleString('en-PK',{maximumFractionDigits:2})+' = MRP Rs. '+mrp.toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,rateLine2GSTY,{align:'center',maxWidth:cardW-4});}else{doc.setFontSize(5.2);doc.text('MRP Rs. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,rateLine2Y,{align:'center',maxWidth:cardW-4});}
   }
-  function drawCompanyDivider(company,y){
-   // Compact, high-contrast company ribbon. The height is deliberately reserved
-   // in the multi-company card grid so the page still carries six rows / 24 cards.
-   const h=companyDividerH;doc.setFillColor(5,42,67);doc.roundedRect(margin,y,pageW-margin*2,h,1.0,1.0,'F');doc.setDrawColor(202,164,75);doc.setLineWidth(.28);doc.roundedRect(margin,y,pageW-margin*2,h,1.0,1.0,'S');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(6.1);const label=String(company||'COMPANY').toUpperCase();doc.text(label,pageW/2,y+2.55,{align:'center',maxWidth:pageW-margin*2-8});return h;
+  function drawCompanyDivider(company,y,h=companyDividerH){
+   // Full-width company heading, as requested. It is a real section divider,
+   // never squeezed into a product card. The multi-company page planner above
+   // reserves its height and scales only those pages' product cards to retain
+   // 24 products per A4 page.
+   const x=margin,w=pageW-margin*2;
+   doc.setFillColor(5,34,58);doc.roundedRect(x,y,w,h,1.35,1.35,'F');
+   doc.setDrawColor(202,164,75);doc.setLineWidth(.42);doc.roundedRect(x,y,w,h,1.35,1.35,'S');
+   doc.setFillColor(202,164,75);doc.roundedRect(x+.8,y+.65,2.2,h-1.3,.65,.65,'F');
+   doc.setFillColor(202,164,75);doc.roundedRect(x+w-3,y+.65,2.2,h-1.3,.65,.65,'F');
+   doc.setFont('helvetica','bold');doc.setTextColor(255,226,151);
+   const label=String(company||'COMPANY').toUpperCase();
+   let fs=Math.min(15.5,Math.max(8.2,h*1.42));doc.setFontSize(fs);
+   while(fs>7.2&&doc.getTextWidth(label)>w-15){fs-=.25;doc.setFontSize(fs);}
+   doc.text(label,pageW/2,y+h*.68,{align:'center',maxWidth:w-14});
+   return h;
   }
-  addPage();
   if(selectedForPdf!=='__ALL__'){
    // Preserve the existing single-company catalogue layout exactly: same 4x6 grid and card styling.
+   addPage();
    for(let i=0;i<chosen.length;i++){
     if(i>0&&i%(cols*rows)===0)addPage();
     const p=chosen[i],inPage=i%(cols*rows),r=Math.floor(inPage/cols),col=inPage%cols;
     const x=margin+col*(cardW+gapX),y=gridTop+r*(cardH+gapY);await drawProductCard(p,x,y);
    }
   }else{
-   // Multi-company catalogue: keep all 24 product slots (4 columns x 6 rows).
-   // Each new company gets a bold, prominent company ribbon inside its first
-   // product card; this preserves the company/product sequence without using
-   // a separate full-width row that previously reduced pages to 20 products.
-   for(let i=0;i<chosen.length;i++){
-    if(i>0&&i%(cols*rows)===0)addPage();
-    const p=chosen[i],inPage=i%(cols*rows),r=Math.floor(inPage/cols),col=inPage%cols;
-    const prev=i>0?chosen[i-1]:null;
-    const companyStart=!prev||normalizeProductRateKey(prev.company)!==normalizeProductRateKey(p.company);
-    const x=margin+col*(cardW+gapX),y=gridTop+r*(cardH+gapY);
-    await drawProductCard(p,x,y,companyStart);
+   // Multi-company catalogue: page capacity is ALWAYS 24 products, headings
+   // are additional full-width section rows and are NOT counted as products.
+   // Group the current 24-product slice by company, then calculate the number
+   // of product rows needed after each company starts on a fresh row.
+   const productsPerPage=24;
+   for(let pageStart=0;pageStart<chosen.length;pageStart+=productsPerPage){
+    addPage();
+    const pageProducts=chosen.slice(pageStart,pageStart+productsPerPage);
+    const groups=[];
+    for(const product of pageProducts){
+     const key=normalizeProductRateKey(product.company);
+     let group=groups[groups.length-1];
+     if(!group||group.key!==key){group={key,company:product.company||'COMPANY',products:[]};groups.push(group);}
+     group.products.push(product);
+    }
+    const productRows=groups.reduce((sum,g)=>sum+Math.ceil(g.products.length/cols),0);
+    const blockCount=groups.length+productRows;
+    const interBlockGap=0.9;
+    const gapsTotal=Math.max(0,blockCount-1)*interBlockGap;
+    const dividersTotal=groups.length*companyDividerH;
+    const availableHeight=pageH-gridTop-gridBottom;
+    cardH=(availableHeight-dividersTotal-gapsTotal)/Math.max(1,productRows);
+    // A dense page can contain 2–3 company groups. Keep a readable card size;
+    // if exceptionally many tiny groups share one 24-product slice, compact
+    // the headings/gaps proportionally before accepting a smaller card.
+    let activeDividerH=companyDividerH,activeGap=interBlockGap;
+    if(cardH<22){
+     activeDividerH=6.0;activeGap=.55;
+     cardH=(availableHeight-groups.length*activeDividerH-Math.max(0,blockCount-1)*activeGap)/Math.max(1,productRows);
+    }
+    if(cardH<16){
+     activeDividerH=4.8;activeGap=.35;
+     cardH=(availableHeight-groups.length*activeDividerH-Math.max(0,blockCount-1)*activeGap)/Math.max(1,productRows);
+    }
+    let y=gridTop;
+    let drawnProducts=0;
+    for(const group of groups){
+     drawCompanyDivider(group.company,y,activeDividerH);
+     y+=activeDividerH+activeGap;
+     for(let start=0;start<group.products.length;start+=cols){
+      const rowProducts=group.products.slice(start,start+cols);
+      for(let col=0;col<rowProducts.length;col++){
+       const x=margin+col*(cardW+gapX);
+       await drawProductCard(rowProducts[col],x,y);
+       drawnProducts++;
+      }
+      y+=cardH+activeGap;
+     }
+    }
+    if(drawnProducts!==pageProducts.length)throw new Error('PDF page product count mismatch: expected '+pageProducts.length+', drew '+drawnProducts+'.');
+    if(y-activeGap>pageH-gridBottom+.2)throw new Error('Multi-company PDF page layout exceeded the A4 product area.');
    }
-
   }
   const blob=doc.output('blob');const safe=(selectedCompany==='__ALL__'?'All-Companies':selectedCompany).replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');const file=new File([blob],`Shadab-Pharmacy-${safe}-Catalogue.pdf`,{type:'application/pdf'});
   // PDF creation is asynchronous, so Web Share must happen from a fresh, explicit tap after preparation.
