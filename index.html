@@ -24394,6 +24394,9 @@ async function loadManifest(){
   // Match the approved V8 PDF: pale background, inset navy header, round SP logo, WhatsApp icon/contact, 4x6 cards.
   const pageW=210,pageH=297,margin=10.58,cols=4,rows=6,gapX=1.76,gapY=1.76;
   const cardW=(pageW-2*margin-gapX*(cols-1))/cols;
+  // Preserve the original 4x6 card grid for BOTH catalogue modes.
+  // In all-company mode, the company heading is embedded in the first card
+  // of each company group, so no full-width divider consumes a product row.
   const gridTop=25.8,gridBottom=8.8,cardH=(pageH-gridTop-gridBottom-gapY*(rows-1))/rows;
   const selectedLabel=selectedCompany==='__ALL__'?'ALL COMPANIES':selectedCompany;
   let pageIndex=0;
@@ -24419,9 +24422,17 @@ async function loadManifest(){
   }
   function addPage(){if(pageIndex>0)doc.addPage();header();pageIndex++;}
   async function toPdfImage(src){return await new Promise(resolve=>{const im=new Image();im.onload=()=>{try{const ow=im.naturalWidth||im.width,oh=im.naturalHeight||im.height;const scale=Math.min(1,560/Math.max(ow,oh));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(ow*scale));cv.height=Math.max(1,Math.round(oh*scale));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);resolve({src:cv.toDataURL('image/jpeg',.80),w:cv.width,h:cv.height});}catch(e){resolve({src,w:1,h:1});}};im.onerror=()=>resolve({src,w:1,h:1});im.src=src;});}
-  async function drawProductCard(p,x,y){
+  async function drawProductCard(p,x,y,companyStart=false){
    doc.setDrawColor(185,204,222);doc.setLineWidth(.25);doc.setFillColor(255,255,255);doc.roundedRect(x,y,cardW,cardH,1.7,1.7,'FD');
-   const imageBoxX=x+1.1,imageBoxY=y+.45,imageBoxW=cardW-2.2,imageBoxH=cardH*.64-1.5;
+   const groupLabelH=companyStart&&selectedForPdf==='__ALL__'?4.8:0;
+   const imageBoxX=x+1.1,imageBoxY=y+.45+groupLabelH,imageBoxW=cardW-2.2,imageBoxH=cardH*.64-1.5-groupLabelH;
+   if(groupLabelH){
+    doc.setFillColor(5,42,67);doc.roundedRect(x+1.1,y+.45,cardW-2.2,4.35,.8,.8,'F');
+    doc.setDrawColor(202,164,75);doc.setLineWidth(.22);doc.roundedRect(x+1.1,y+.45,cardW-2.2,4.35,.8,.8,'S');
+    doc.setFont('helvetica','bold');doc.setFontSize(6.8);doc.setTextColor(255,224,145);
+    let groupName=String(p.company||'COMPANY').toUpperCase();while(groupName.length>5&&doc.getTextWidth(groupName)>cardW-5){groupName=groupName.slice(0,-2).trimEnd()+'…';}
+    doc.text(groupName,x+cardW/2,y+3.45,{align:'center',maxWidth:cardW-5});
+   }
    const img=cachedImages.get(p.id)||'';
    let productImageRect=null;
    if(img){try{
@@ -24481,7 +24492,9 @@ async function loadManifest(){
    const gstA=Number(p.gstA)||0,gstB=Number(p.gstB)||0,gstRate=gstA+gstB,hasGst=(p.gstA!==null&&p.gstA!==undefined&&p.gstA!=='')||(p.gstB!==null&&p.gstB!==undefined&&p.gstB!==''),gstAmount=hasGst?Number(p.rate||0)*gstRate/100:0,mrp=Number(p.rate||0)+gstAmount;doc.setFillColor(0,133,119);doc.roundedRect(x+1.4,y+cardH-8.0,cardW-2.8,6.7,.9,.9,'F');doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);doc.setFontSize(4.8);if(p.rateMissing){doc.text('RATE NOT AVAILABLE',x+cardW/2,y+cardH-3.85,{align:'center',maxWidth:cardW-4});}else if(hasGst){doc.text('R.P. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2})+' + '+gstRate+'%',x+cardW/2,y+cardH-6.25,{align:'center',maxWidth:cardW-4});doc.setFontSize(4.5);doc.text('GST Rs. '+gstAmount.toLocaleString('en-PK',{maximumFractionDigits:2})+' = MRP Rs. '+mrp.toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-3.45,{align:'center',maxWidth:cardW-4});}else{doc.setFontSize(5.2);doc.text('MRP Rs. '+Number(p.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2}),x+cardW/2,y+cardH-3.85,{align:'center',maxWidth:cardW-4});}
   }
   function drawCompanyDivider(company,y){
-   const h=9.2;doc.setFillColor(5,42,67);doc.roundedRect(margin,y,pageW-margin*2,h,2.0,2.0,'F');doc.setDrawColor(202,164,75);doc.setLineWidth(.45);doc.roundedRect(margin,y,pageW-margin*2,h,2.0,2.0,'S');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(9.0);let label=String(company||'COMPANY').toUpperCase();while(label.length>8&&doc.getTextWidth(label)>pageW-margin*2-14){label=label.slice(0,-2).trimEnd()+'…';}doc.text(label,pageW/2,y+6.15,{align:'center',maxWidth:pageW-margin*2-12});return h;
+   // Compact, high-contrast company ribbon. The height is deliberately reserved
+   // in the multi-company card grid so the page still carries six rows / 24 cards.
+   const h=companyDividerH;doc.setFillColor(5,42,67);doc.roundedRect(margin,y,pageW-margin*2,h,1.0,1.0,'F');doc.setDrawColor(202,164,75);doc.setLineWidth(.28);doc.roundedRect(margin,y,pageW-margin*2,h,1.0,1.0,'S');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(6.1);const label=String(company||'COMPANY').toUpperCase();doc.text(label,pageW/2,y+2.55,{align:'center',maxWidth:pageW-margin*2-8});return h;
   }
   addPage();
   if(selectedForPdf!=='__ALL__'){
@@ -24492,21 +24505,19 @@ async function loadManifest(){
     const x=margin+col*(cardW+gapX),y=gridTop+r*(cardH+gapY);await drawProductCard(p,x,y);
    }
   }else{
-   // Multi-company catalogue: explicit company divider, then only that company's products.
-   let y=gridTop,col=0,rowHasCards=false;const bottom=pageH-gridBottom,dividerH=9.2,sectionGap=2.3;
-   const groups=new Map();for(const p of chosen){const label=String(p.company||'Company not specified'),key=normalizeProductRateKey(label)||'company-not-specified';if(!groups.has(key))groups.set(key,{label,products:[]});groups.get(key).products.push(p);}
-   for(const group of groups.values()){const company=group.label,products=group.products;
-    if(!products.length)continue;
-    if(y+dividerH+sectionGap+cardH>bottom){addPage();y=gridTop;col=0;rowHasCards=false;}
-    y+=drawCompanyDivider(company,y)+sectionGap;
-    for(const p of products){
-     if(y+cardH>bottom){addPage();y=gridTop;col=0;rowHasCards=false;y+=drawCompanyDivider(company,y)+sectionGap;}
-     const x=margin+col*(cardW+gapX);await drawProductCard(p,x,y);col++;rowHasCards=true;
-     if(col>=cols){col=0;y+=cardH+gapY;rowHasCards=false;}
-    }
-    if(col>0){col=0;y+=cardH+gapY;rowHasCards=false;}
-    y+=sectionGap;
+   // Multi-company catalogue: keep all 24 product slots (4 columns x 6 rows).
+   // Each new company gets a bold, prominent company ribbon inside its first
+   // product card; this preserves the company/product sequence without using
+   // a separate full-width row that previously reduced pages to 20 products.
+   for(let i=0;i<chosen.length;i++){
+    if(i>0&&i%(cols*rows)===0)addPage();
+    const p=chosen[i],inPage=i%(cols*rows),r=Math.floor(inPage/cols),col=inPage%cols;
+    const prev=i>0?chosen[i-1]:null;
+    const companyStart=!prev||normalizeProductRateKey(prev.company)!==normalizeProductRateKey(p.company);
+    const x=margin+col*(cardW+gapX),y=gridTop+r*(cardH+gapY);
+    await drawProductCard(p,x,y,companyStart);
    }
+
   }
   const blob=doc.output('blob');const safe=(selectedCompany==='__ALL__'?'All-Companies':selectedCompany).replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');const file=new File([blob],`Shadab-Pharmacy-${safe}-Catalogue.pdf`,{type:'application/pdf'});
   // PDF creation is asynchronous, so Web Share must happen from a fresh, explicit tap after preparation.
