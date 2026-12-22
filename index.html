@@ -30,7 +30,7 @@ window.Insure=window.Insure||function(){try{if(typeof window.openAdminControlCen
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <title>SHADAB PHARMACY</title>
-<meta name="sp-build-diagnostic" content="2026-12-23-r40-full-width-company-dividers-24-products-per-page"/>
+<meta name="sp-build-diagnostic" content="2026-12-23-r41-company-heading-once-24-products-per-page"/>
 <style id="shadab-android-pull-refresh-session-guard-r38">html,body{overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch}body{overscroll-behavior-x:none!important}</style>
 <meta content="SHADAB PHARMACY" name="application-name"/>
 <meta content="yes" name="mobile-web-app-capable"/>
@@ -24524,11 +24524,12 @@ async function loadManifest(){
     const x=margin+col*(cardW+gapX),y=gridTop+r*(cardH+gapY);await drawProductCard(p,x,y);
    }
   }else{
-   // Multi-company catalogue: page capacity is ALWAYS 24 products, headings
-   // are additional full-width section rows and are NOT counted as products.
-   // Group the current 24-product slice by company, then calculate the number
-   // of product rows needed after each company starts on a fresh row.
+   // Multi-company catalogue: 24 product records per page. A company
+   // divider is printed ONLY once, when that company first begins. If the
+   // company continues on later pages, its products continue without a repeat
+   // heading. Company headings are not counted as product cards.
    const productsPerPage=24;
+   let lastRenderedCompanyKey=null;
    for(let pageStart=0;pageStart<chosen.length;pageStart+=productsPerPage){
     addPage();
     const pageProducts=chosen.slice(pageStart,pageStart+productsPerPage);
@@ -24536,33 +24537,42 @@ async function loadManifest(){
     for(const product of pageProducts){
      const key=normalizeProductRateKey(product.company);
      let group=groups[groups.length-1];
-     if(!group||group.key!==key){group={key,company:product.company||'COMPANY',products:[]};groups.push(group);}
+     if(!group||group.key!==key){group={key,company:product.company||'COMPANY',products:[],showHeading:false};groups.push(group);}
      group.products.push(product);
     }
+    // Carry company identity across page boundaries so a large company's
+    // second, third, and later pages never repeat its full-width ribbon.
+    let previousCompanyKey=lastRenderedCompanyKey;
+    for(const group of groups){
+     group.showHeading=group.key!==previousCompanyKey;
+     previousCompanyKey=group.key;
+    }
+    const headingCount=groups.reduce((sum,g)=>sum+(g.showHeading?1:0),0);
     const productRows=groups.reduce((sum,g)=>sum+Math.ceil(g.products.length/cols),0);
-    const blockCount=groups.length+productRows;
+    const blockCount=headingCount+productRows;
     const interBlockGap=0.9;
     const gapsTotal=Math.max(0,blockCount-1)*interBlockGap;
-    const dividersTotal=groups.length*companyDividerH;
+    const dividersTotal=headingCount*companyDividerH;
     const availableHeight=pageH-gridTop-gridBottom;
     cardH=(availableHeight-dividersTotal-gapsTotal)/Math.max(1,productRows);
-    // A dense page can contain 2–3 company groups. Keep a readable card size;
-    // if exceptionally many tiny groups share one 24-product slice, compact
-    // the headings/gaps proportionally before accepting a smaller card.
+    // Compact only pages that introduce new company sections. Pages that
+    // continue an existing company reserve no heading space.
     let activeDividerH=companyDividerH,activeGap=interBlockGap;
     if(cardH<22){
      activeDividerH=6.0;activeGap=.55;
-     cardH=(availableHeight-groups.length*activeDividerH-Math.max(0,blockCount-1)*activeGap)/Math.max(1,productRows);
+     cardH=(availableHeight-headingCount*activeDividerH-Math.max(0,blockCount-1)*activeGap)/Math.max(1,productRows);
     }
     if(cardH<16){
      activeDividerH=4.8;activeGap=.35;
-     cardH=(availableHeight-groups.length*activeDividerH-Math.max(0,blockCount-1)*activeGap)/Math.max(1,productRows);
+     cardH=(availableHeight-headingCount*activeDividerH-Math.max(0,blockCount-1)*activeGap)/Math.max(1,productRows);
     }
     let y=gridTop;
     let drawnProducts=0;
     for(const group of groups){
-     drawCompanyDivider(group.company,y,activeDividerH);
-     y+=activeDividerH+activeGap;
+     if(group.showHeading){
+      drawCompanyDivider(group.company,y,activeDividerH);
+      y+=activeDividerH+activeGap;
+     }
      for(let start=0;start<group.products.length;start+=cols){
       const rowProducts=group.products.slice(start,start+cols);
       for(let col=0;col<rowProducts.length;col++){
@@ -24572,6 +24582,7 @@ async function loadManifest(){
       }
       y+=cardH+activeGap;
      }
+     lastRenderedCompanyKey=group.key;
     }
     if(drawnProducts!==pageProducts.length)throw new Error('PDF page product count mismatch: expected '+pageProducts.length+', drew '+drawnProducts+'.');
     if(y-activeGap>pageH-gridBottom+.2)throw new Error('Multi-company PDF page layout exceeded the A4 product area.');
