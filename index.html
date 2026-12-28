@@ -28511,6 +28511,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 const root=document.documentElement;
 const B='html[data-sp-theme][data-sp-mode]:not(#_a):not(#_b):not(#_c)';
 const CSS=`
+${B} .sp-btn2{background:var(--sp-theme-surface2)!important;color:var(--sp-theme-text)!important;-webkit-text-fill-color:var(--sp-theme-text)!important;border-color:var(--sp-theme-border)!important}
+${B} .sp-accent{background:var(--sp-theme-accent)!important;color:var(--sp-theme-bg)!important;-webkit-text-fill-color:var(--sp-theme-bg)!important}
+${B} :is(.sp-btn2,.sp-accent) *{color:inherit!important;-webkit-text-fill-color:inherit!important}
+${B} .sp-ink{color:var(--sp-theme-text)!important;-webkit-text-fill-color:var(--sp-theme-text)!important}
 ${B} :is(input,select,textarea,button):focus-visible{outline:2px solid var(--sp-theme-accent)!important;outline-offset:2px}
 ${B} .sp-skin{box-shadow:var(--sp-theme-shadow)}
 ${B} ::selection{background:var(--sp-theme-accent);color:#102033}
@@ -28518,21 +28522,41 @@ ${B}{accent-color:var(--sp-theme-accent);scrollbar-color:var(--sp-theme-accent) 
 ${B},${B} body{background-color:var(--sp-theme-bg)!important;color:var(--sp-theme-text)!important}
 ${B} .sp-skin{background:var(--sp-theme-surface)!important;color:var(--sp-theme-text)!important;border-color:var(--sp-theme-border)!important}
 ${B} .sp-skin :is(h1,h2,h3,h4,h5,h6,p,label,small,span,b,strong,li,td,th):not([style*="color"]):not([class*="success"]):not([class*="danger"]):not([class*="warning"]):not([class*="status"]):not([class*="error"]):not(button *){color:var(--sp-theme-text)!important;-webkit-text-fill-color:var(--sp-theme-text)!important}
-${B} :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:var(--sp-theme-input)!important;color:var(--sp-theme-text)!important;-webkit-text-fill-color:var(--sp-theme-text)!important;border-color:var(--sp-theme-border)!important}`;
+${B} :is(input:not([id^=sp35]):not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:var(--sp-theme-input)!important;color:var(--sp-theme-text)!important;-webkit-text-fill-color:var(--sp-theme-text)!important;border-color:var(--sp-theme-border)!important}`;
+const LOGIN='#sp35AuthModal,.sp-login-gate,#spThemeCenter';
 const SKIP='button,a,input,select,textarea,option,img,svg,svg *,canvas,video,iframe,i,[class*="pdf"],[class*="print"],[class*="paper"],[class*="dot"],[class*="badge"],[class*="icon"],[class*="preview"],#spThemeCenter,#spThemeCenter *';
+function rgb(s){const m=s&&s.match(/rgba?\(([^)]+)\)/);return m?m[1].split(/[ ,\/]+/).map(Number):null}
+function button(el,win){
+ if(/success|danger|whatsapp|delete|logout|green|red|gold/i.test(el.className+' '+el.id))return;
+ const cs=win.getComputedStyle(el),c=rgb(cs.backgroundImage.includes('gradient')?cs.backgroundImage:cs.backgroundColor);
+ if(!c||(c[3]??1)<.5)return;
+ const [r,g,b]=c;
+ if((g>r*1.6&&g>b*1.05)||r>g*1.4)return;
+ el.classList.add(b>170&&r<90?'sp-accent':'sp-btn2');
+}
+function lum(c){const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])}
+function readable(doc,win){
+ const bg=rgb(win.getComputedStyle(doc.body).backgroundColor);if(!bg)return;
+ doc.querySelectorAll('.sp-skin,.sp-skin *').forEach(el=>{
+  if(el.closest(LOGIN+',button,.sp-ink')||![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;
+  const c=rgb(win.getComputedStyle(el).color);if(!c)return;
+  const a=lum(c),z=lum(bg);
+  if((Math.max(a,z)+.05)/(Math.min(a,z)+.05)<4.5)el.classList.add('sp-ink');
+ });
+}
 function neutral(cs){
  const src=cs.backgroundImage.includes('gradient')?cs.backgroundImage:cs.backgroundColor;
  const m=src.match(/rgba?\(([^)]+)\)/);if(!m)return false;
  const [r,g,b,a=1]=m[1].split(/[ ,\/]+/).map(Number);
  if(a<.5)return false;
  const max=Math.max(r,g,b),min=Math.min(r,g,b);
- return min>215||max<70||max-min<28;
+ return min>215||max<70||max-min<28||(b>=g&&g>=r&&max<110);
 }
 function paint(doc){
  const win=doc.defaultView;if(!win||!doc.body)return;
  const on=root.hasAttribute('data-sp-theme');
  let st=doc.getElementById('sp-skin-fix');
- if(!on){st&&st.remove();doc.querySelectorAll('.sp-skin').forEach(e=>e.classList.remove('sp-skin'));return}
+ if(!on){st&&st.remove();doc.querySelectorAll('.sp-skin,.sp-btn2,.sp-accent,.sp-ink').forEach(e=>e.classList.remove('sp-skin','sp-btn2','sp-accent','sp-ink'));return}
  if(doc!==document){
   const d=doc.documentElement;
   ['data-sp-theme','data-sp-mode'].forEach(k=>d.setAttribute(k,root.getAttribute(k)));
@@ -28541,10 +28565,13 @@ function paint(doc){
  if(!st){st=doc.createElement('style');st.id='sp-skin-fix';st.textContent=CSS;doc.head.appendChild(st)}
  doc.body.querySelectorAll('*:not(.sp-skin)').forEach(el=>{
   if(seen.has(el))return;seen.add(el);
+  if(el.closest(LOGIN))return;
+  if(el.tagName==='BUTTON'){button(el,win);return}
   if(el.matches(SKIP))return;
   const cs=win.getComputedStyle(el);
   if(neutral(cs))el.classList.add('sp-skin');
  });
+ readable(doc,win);
 }
 let timer=0,seen=new WeakSet();
 function run(records){
